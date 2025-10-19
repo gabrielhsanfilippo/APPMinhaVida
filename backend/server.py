@@ -254,7 +254,7 @@ async def delete_shopping_item(item_id: str, current_user: User = Depends(get_cu
 # Import and setup module routes
 import routes_modules
 routes_modules.db = db
-routes_modules.get_current_user = get_current_user
+routes_modules._get_current_user = get_current_user
 
 # Include all routes
 app.include_router(api_router)
