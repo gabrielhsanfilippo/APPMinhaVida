@@ -245,6 +245,9 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginTop: SPACING.xs,
   },
+  deleteButton: {
+    padding: SPACING.xs,
+  },
   fab: {
     position: 'absolute',
     right: SPACING.md,
