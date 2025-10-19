@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 export default function AddStock() {
@@ -13,7 +14,7 @@ export default function AddStock() {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [category, setCategory] = useState('');
-  const [expirationDate, setExpirationDate] = useState('');
+  const [expirationDate, setExpirationDate] = useState<Date | null>(null);
   const [barcode, setBarcode] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -25,11 +26,13 @@ export default function AddStock() {
 
     setLoading(true);
     try {
+      const expirationDateStr = expirationDate ? expirationDate.toISOString().split('T')[0] : undefined;
+      
       await api.post('/casa/stock', {
         name: name.trim(),
         quantity: parseInt(quantity) || 1,
         category: category.trim() || undefined,
-        expiration_date: expirationDate || undefined,
+        expiration_date: expirationDateStr,
         barcode: barcode.trim() || undefined,
       });
 
@@ -86,17 +89,13 @@ export default function AddStock() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data de Validade</Text>
-            <TextInput
-              style={styles.input}
-              value={expirationDate}
-              onChangeText={setExpirationDate}
-              placeholder="AAAA-MM-DD (Ex: 2025-12-31)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-            <Text style={styles.hint}>Formato: AAAA-MM-DD</Text>
-          </View>
+          <DatePickerInput
+            label="Data de Validade"
+            value={expirationDate}
+            onChange={setExpirationDate}
+            mode="date"
+            minimumDate={new Date()}
+          />
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Código de Barras</Text>
@@ -156,11 +155,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     borderWidth: 1,
     borderColor: COLORS.border,
-  },
-  hint: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.textSecondary,
-    marginTop: SPACING.xs,
   },
   submitButton: {
     padding: SPACING.md,

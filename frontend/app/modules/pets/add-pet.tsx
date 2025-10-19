@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 const SPECIES = [
@@ -21,12 +22,12 @@ export default function AddPet() {
   const [name, setName] = useState('');
   const [species, setSpecies] = useState('dog');
   const [breed, setBreed] = useState('');
-  const [birthDate, setBirthDate] = useState('');
+  const [birthDate, setBirthDate] = useState<Date | null>(null);
   const [weight, setWeight] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!name.trim() || !birthDate.trim()) {
+    if (!name.trim() || !birthDate) {
       Alert.alert('Erro', 'Preencha nome e data de nascimento');
       return;
     }
@@ -34,11 +35,13 @@ export default function AddPet() {
     setLoading(true);
     try {
       const weightValue = parseFloat(weight);
+      const birthDateStr = birthDate.toISOString().split('T')[0];
+      
       await api.post('/pets', {
         name: name.trim(),
         species,
         breed: breed.trim() || undefined,
-        birth_date: birthDate.trim(),
+        birth_date: birthDateStr,
         weight_history: weightValue ? [{ date: new Date().toISOString(), weight: weightValue }] : [],
         vaccines: [],
         vet_visits: [],
@@ -110,16 +113,14 @@ export default function AddPet() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data de Nascimento *</Text>
-            <TextInput
-              style={styles.input}
-              value={birthDate}
-              onChangeText={setBirthDate}
-              placeholder="AAAA-MM-DD (Ex: 2020-05-15)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data de Nascimento"
+            value={birthDate}
+            onChange={setBirthDate}
+            mode="date"
+            maximumDate={new Date()}
+            required
+          />
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Peso Atual (kg)</Text>

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 export default function AddTrip() {
@@ -12,25 +13,32 @@ export default function AddTrip() {
   const { user } = useAuth();
   const [destination, setDestination] = useState('');
   const [country, setCountry] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!destination.trim() || !country.trim() || !startDate.trim() || !endDate.trim()) {
+    if (!destination.trim() || !country.trim() || !startDate || !endDate) {
       Alert.alert('Erro', 'Preencha todos os campos obrigatórios');
+      return;
+    }
+
+    if (endDate < startDate) {
+      Alert.alert('Erro', 'A data de volta não pode ser anterior à data de ida');
       return;
     }
 
     setLoading(true);
     try {
-      const status = new Date(startDate) > new Date() ? 'upcoming' : 'completed';
+      const startDateStr = startDate.toISOString().split('T')[0];
+      const endDateStr = endDate.toISOString().split('T')[0];
+      const status = startDate > new Date() ? 'upcoming' : 'completed';
       
       await api.post('/trips', {
         destination: destination.trim(),
         country: country.trim(),
-        start_date: startDate.trim(),
-        end_date: endDate.trim(),
+        start_date: startDateStr,
+        end_date: endDateStr,
         status,
         itineraries: [],
         expenses: [],
@@ -78,27 +86,22 @@ export default function AddTrip() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data de Ida *</Text>
-            <TextInput
-              style={styles.input}
-              value={startDate}
-              onChangeText={setStartDate}
-              placeholder="AAAA-MM-DD (Ex: 2025-12-25)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data de Ida"
+            value={startDate}
+            onChange={setStartDate}
+            mode="date"
+            required
+          />
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data de Volta *</Text>
-            <TextInput
-              style={styles.input}
-              value={endDate}
-              onChangeText={setEndDate}
-              placeholder="AAAA-MM-DD (Ex: 2025-12-30)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data de Volta"
+            value={endDate}
+            onChange={setEndDate}
+            mode="date"
+            minimumDate={startDate || undefined}
+            required
+          />
 
           <View style={styles.infoBox}>
             <Ionicons name="information-circle" size={20} color={COLORS.primary} />
