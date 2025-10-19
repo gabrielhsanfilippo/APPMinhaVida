@@ -43,7 +43,7 @@ export default function CasaSettings() {
     }
 
     try {
-      await api.post('/casa/categories', null, { params: { name: newCategoryName.trim() } });
+      await api.post(`/casa/categories?name=${encodeURIComponent(newCategoryName.trim())}`);
       setNewCategoryName('');
       setShowCategoryModal(false);
       await loadData();
