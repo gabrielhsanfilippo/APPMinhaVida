@@ -125,39 +125,48 @@ backend:
 
   - task: "Events API CRUD operations"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes_modules.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Events API endpoints exist. Need to test if create/read/update/delete operations work after fixing auth."
+      - working: true
+        agent: "testing"
+        comment: "All Events API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
 
   - task: "Stock Items API CRUD operations"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Stock API endpoints exist in server.py. Need to test if create/read/update/delete operations work."
+      - working: true
+        agent: "testing"
+        comment: "All Stock Items API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
 
   - task: "All other module APIs (Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/routes_modules.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "All module APIs are implemented. Need to test after fixing auth dependency injection."
+      - working: true
+        agent: "testing"
+        comment: "All module APIs working correctly: Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks APIs all pass GET and POST tests with 200 OK responses."
 
 metadata:
   created_by: "main_agent"
