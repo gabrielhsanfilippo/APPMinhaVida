@@ -83,7 +83,7 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
 @app.on_event("startup")
 async def create_admin_user():
     admin_email = "gabriel.sanfilippo@hotmail.com"
-    admin_exists = await db.users.find_one({"email": admin_email})
+    admin_exists = await db.users.find_one({"email": admin_email}, {"_id": 0})
     
     if not admin_exists:
         admin_id = str(uuid.uuid4())
