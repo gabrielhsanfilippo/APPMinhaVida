@@ -151,6 +151,7 @@ class BackendTester:
                 if event_id:
                     self.test_event_update_delete(event_id, headers)
             else:
+                print(f"DEBUG - POST events response: {response.status_code} - {response.text}")
                 self.log_result("events", False, "POST events failed", response)
         except Exception as e:
             self.log_result("events", False, f"POST events exception: {str(e)}")
