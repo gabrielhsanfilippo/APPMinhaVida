@@ -257,7 +257,7 @@ async def delete_shopping_item(item_id: str, current_user: User = Depends(get_cu
 # ============ CATEGORIES ROUTES ============
 @api_router.get("/casa/categories")
 async def get_categories(current_user: User = Depends(get_current_user)):
-    categories = list(db.categories.find({"user_id": current_user.id}, {"_id": 0}))
+    categories = await db.categories.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return categories
 
 @api_router.post("/casa/categories")
@@ -269,13 +269,13 @@ async def create_category(name: str, current_user: User = Depends(get_current_us
         "name": name,
         "created_at": datetime.utcnow()
     }
-    db.categories.insert_one(category)
+    await db.categories.insert_one(category)
     category.pop("_id", None)
     return category
 
 @api_router.delete("/casa/categories/{category_id}")
 async def delete_category(category_id: str, current_user: User = Depends(get_current_user)):
-    result = db.categories.delete_one({"id": category_id, "user_id": current_user.id})
+    result = await db.categories.delete_one({"id": category_id, "user_id": current_user.id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Category not found")
     return {"message": "Category deleted"}
@@ -283,7 +283,7 @@ async def delete_category(category_id: str, current_user: User = Depends(get_cur
 # ============ ROOMS ROUTES ============
 @api_router.get("/casa/rooms")
 async def get_rooms(current_user: User = Depends(get_current_user)):
-    rooms = list(db.rooms.find({"user_id": current_user.id}, {"_id": 0}))
+    rooms = await db.rooms.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return rooms
 
 @api_router.post("/casa/rooms")
@@ -295,13 +295,13 @@ async def create_room(name: str, current_user: User = Depends(get_current_user))
         "name": name,
         "created_at": datetime.utcnow()
     }
-    db.rooms.insert_one(room)
+    await db.rooms.insert_one(room)
     room.pop("_id", None)
     return room
 
 @api_router.delete("/casa/rooms/{room_id}")
 async def delete_room(room_id: str, current_user: User = Depends(get_current_user)):
-    result = db.rooms.delete_one({"id": room_id, "user_id": current_user.id})
+    result = await db.rooms.delete_one({"id": room_id, "user_id": current_user.id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Room not found")
     return {"message": "Room deleted"}
