@@ -236,6 +236,7 @@ async def create_shopping_item(item_data: dict, current_user: User = Depends(get
     item_id = str(uuid.uuid4())
     item = {"id": item_id, "user_id": current_user.id, **item_data, "checked": False, "created_at": datetime.utcnow().isoformat()}
     await db.shopping_list.insert_one(item)
+    item.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return item
 
 @api_router.put("/casa/shopping/{item_id}")
