@@ -174,3 +174,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
+  - agent: "testing"
+    message: "BACKEND TESTING COMPLETE - All APIs now working! Fixed critical MongoDB ObjectId serialization issue. Root cause: MongoDB automatically adds '_id' field with ObjectId values that are not JSON serializable. Solution: Added {'_id': 0} projection to all find() queries and .pop('_id', None) after insert_one() operations. All 24 backend API tests now pass including authentication, CRUD operations for Events, Stock, Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks."
