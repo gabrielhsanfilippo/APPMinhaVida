@@ -300,7 +300,7 @@ async def get_all_calendar_events(
                 })
     
     # Get monthly bills
-    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     for bill in bills:
         all_events.append({
             "id": bill["id"],
