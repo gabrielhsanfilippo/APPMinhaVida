@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 export default function AddTransaction() {
@@ -16,7 +17,7 @@ export default function AddTransaction() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
   const [type, setType] = useState<'income' | 'expense'>('expense');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<Date | null>(new Date());
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -36,19 +37,21 @@ export default function AddTransaction() {
   };
 
   const handleSubmit = async () => {
-    if (!accountId || !amount || !category) {
+    if (!accountId || !amount || !category || !date) {
       Alert.alert('Erro', 'Preencha os campos obrigatórios');
       return;
     }
 
     setLoading(true);
     try {
+      const dateStr = date.toISOString().split('T')[0];
+      
       await api.post('/finance/transactions', {
         account_id: accountId,
         amount: parseFloat(amount),
         category,
         description: description.trim() || undefined,
-        date,
+        date: dateStr,
         type,
       });
 
@@ -143,16 +146,14 @@ export default function AddTransaction() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data</Text>
-            <TextInput
-              style={styles.input}
-              value={date}
-              onChangeText={setDate}
-              placeholder="AAAA-MM-DD"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data"
+            value={date}
+            onChange={setDate}
+            mode="date"
+            maximumDate={new Date()}
+            required
+          />
 
           <TouchableOpacity
             style={[

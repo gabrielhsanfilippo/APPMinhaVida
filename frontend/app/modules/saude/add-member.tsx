@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 export default function AddMember() {
@@ -12,22 +13,24 @@ export default function AddMember() {
   const { user } = useAuth();
   const [name, setName] = useState('');
   const [relationship, setRelationship] = useState('');
-  const [birthDate, setBirthDate] = useState('');
+  const [birthDate, setBirthDate] = useState<Date | null>(null);
   const [bloodType, setBloodType] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!name.trim() || !relationship.trim() || !birthDate.trim()) {
+    if (!name.trim() || !relationship.trim() || !birthDate) {
       Alert.alert('Erro', 'Preencha os campos obrigatórios');
       return;
     }
 
     setLoading(true);
     try {
+      const birthDateStr = birthDate.toISOString().split('T')[0];
+      
       await api.post('/health/members', {
         name: name.trim(),
         relationship: relationship.trim(),
-        birth_date: birthDate.trim(),
+        birth_date: birthDateStr,
         blood_type: bloodType.trim() || undefined,
         allergies: [],
         vaccines: [],
@@ -79,16 +82,14 @@ export default function AddMember() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data de Nascimento *</Text>
-            <TextInput
-              style={styles.input}
-              value={birthDate}
-              onChangeText={setBirthDate}
-              placeholder="AAAA-MM-DD (Ex: 1990-05-15)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data de Nascimento"
+            value={birthDate}
+            onChange={setBirthDate}
+            mode="date"
+            maximumDate={new Date()}
+            required
+          />
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Tipo Sanguíneo</Text>
