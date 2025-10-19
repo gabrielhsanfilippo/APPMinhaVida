@@ -328,7 +328,7 @@ async def get_all_calendar_events(
 # Import and setup module routes
 import routes_modules
 routes_modules.db = db
-routes_modules._get_current_user = get_current_user
+routes_modules.SECRET_KEY = SECRET_KEY
 
 # Include all routes
 app.include_router(api_router)
