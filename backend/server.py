@@ -274,7 +274,7 @@ async def get_all_calendar_events(
         })
     
     # Get workouts
-    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     for workout in workouts:
         if workout.get("completed_date"):
             all_events.append({
