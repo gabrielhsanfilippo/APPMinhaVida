@@ -29,7 +29,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI(title="Minha Vida API")
 
 # Create a router with the /api prefix
@@ -79,15 +79,39 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
 
+# ============ STARTUP - CREATE ADMIN USER ============
+@app.on_event("startup")
+async def create_admin_user():
+    admin_email = "gabriel.sanfilippo@hotmail.com"
+    admin_exists = await db.users.find_one({"email": admin_email})
+    
+    if not admin_exists:
+        admin_id = str(uuid.uuid4())
+        hashed_pw = hash_password("Gabriel123")
+        
+        admin_user = {
+            "id": admin_id,
+            "email": admin_email,
+            "name": "Gabriel Sanfilippo",
+            "password": hashed_pw,
+            "role": UserRole.ADMIN,
+            "active_modules": [],
+            "accent_color": "#007AFF",
+            "created_at": datetime.utcnow()
+        }
+        
+        await db.users.insert_one(admin_user)
+        logger.info(f"Admin user created: {admin_email}")
+    else:
+        logger.info("Admin user already exists")
+
 # ============ AUTH ROUTES ============
 @api_router.post("/auth/register", response_model=Token)
 async def register(user_data: UserCreate):
-    # Check if user exists
     existing_user = await db.users.find_one({"email": user_data.email})
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Create user
     user_id = str(uuid.uuid4())
     hashed_pw = hash_password(user_data.password)
     
@@ -103,16 +127,10 @@ async def register(user_data: UserCreate):
     }
     
     await db.users.insert_one(user_dict)
-    
-    # Create token
     access_token = create_access_token(data={"sub": user_id})
     
     user_dict.pop("password")
-    return Token(
-        access_token=access_token,
-        token_type="bearer",
-        user=User(**user_dict)
-    )
+    return Token(access_token=access_token, token_type="bearer", user=User(**user_dict))
 
 @api_router.post("/auth/login", response_model=Token)
 async def login(credentials: UserLogin):
@@ -121,31 +139,20 @@ async def login(credentials: UserLogin):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     access_token = create_access_token(data={"sub": user["id"]})
-    
     user.pop("password")
-    return Token(
-        access_token=access_token,
-        token_type="bearer",
-        user=User(**user)
-    )
+    return Token(access_token=access_token, token_type="bearer", user=User(**user))
 
 @api_router.get("/auth/me", response_model=User)
 async def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
 @api_router.put("/auth/profile")
-async def update_profile(
-    update_data: dict,
-    current_user: User = Depends(get_current_user)
-):
+async def update_profile(update_data: dict, current_user: User = Depends(get_current_user)):
     allowed_fields = ["name", "accent_color", "active_modules"]
     update_dict = {k: v for k, v in update_data.items() if k in allowed_fields}
     
     if update_dict:
-        await db.users.update_one(
-            {"id": current_user.id},
-            {"$set": update_dict}
-        )
+        await db.users.update_one({"id": current_user.id}, {"$set": update_dict})
     
     updated_user = await db.users.find_one({"id": current_user.id})
     updated_user.pop("password")
@@ -155,58 +162,29 @@ async def update_profile(
 @api_router.get("/admin/users", response_model=List[UserManagement])
 async def get_all_users(admin: User = Depends(get_admin_user)):
     users = await db.users.find().to_list(1000)
-    return [UserManagement(
-        id=u["id"],
-        name=u["name"],
-        email=u["email"],
-        role=u["role"],
-        created_at=u["created_at"],
-        active_modules=u.get("active_modules", [])
-    ) for u in users]
+    return [UserManagement(id=u["id"], name=u["name"], email=u["email"], role=u["role"], created_at=u["created_at"], active_modules=u.get("active_modules", [])) for u in users]
 
 @api_router.put("/admin/users/{user_id}/role")
-async def update_user_role(
-    user_id: str,
-    role_data: dict,
-    admin: User = Depends(get_admin_user)
-):
+async def update_user_role(user_id: str, role_data: dict, admin: User = Depends(get_admin_user)):
     new_role = role_data.get("role")
     if new_role not in [r.value for r in UserRole]:
         raise HTTPException(status_code=400, detail="Invalid role")
     
-    result = await db.users.update_one(
-        {"id": user_id},
-        {"$set": {"role": new_role}}
-    )
-    
+    result = await db.users.update_one({"id": user_id}, {"$set": {"role": new_role}})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
-    
     return {"message": "Role updated successfully"}
 
 @api_router.get("/admin/stats")
 async def get_admin_stats(admin: User = Depends(get_admin_user)):
     total_users = await db.users.count_documents({})
-    users_by_role = await db.users.aggregate([
-        {"$group": {"_id": "$role", "count": {"$sum": 1}}}
-    ]).to_list(10)
-    
-    return {
-        "total_users": total_users,
-        "users_by_role": {item["_id"]: item["count"] for item in users_by_role}
-    }
+    users_by_role = await db.users.aggregate([{"$group": {"_id": "$role", "count": {"$sum": 1}}}]).to_list(10)
+    return {"total_users": total_users, "users_by_role": {item["_id"]: item["count"] for item in users_by_role}}
 
 @api_router.put("/admin/logo")
-async def update_logo(
-    logo_data: dict,
-    admin: User = Depends(get_admin_user)
-):
+async def update_logo(logo_data: dict, admin: User = Depends(get_admin_user)):
     logo_base64 = logo_data.get("logo")
-    await db.app_config.update_one(
-        {"type": "global"},
-        {"$set": {"logo": logo_base64}},
-        upsert=True
-    )
+    await db.app_config.update_one({"type": "global"}, {"$set": {"logo": logo_base64}}, upsert=True)
     return {"message": "Logo updated successfully"}
 
 @api_router.get("/admin/logo")
@@ -215,109 +193,81 @@ async def get_logo():
     return {"logo": config.get("logo") if config else None}
 
 # ============ CASA (HOME) ROUTES ============
-@api_router.get("/casa/stock", response_model=List[StockItem])
+@api_router.get("/casa/stock")
 async def get_stock(current_user: User = Depends(get_current_user)):
     items = await db.stock_items.find({"user_id": current_user.id}).to_list(1000)
-    return [StockItem(**item) for item in items]
+    return items
 
-@api_router.post("/casa/stock", response_model=StockItem)
-async def create_stock_item(
-    item_data: dict,
-    current_user: User = Depends(get_current_user)
-):
+@api_router.post("/casa/stock")
+async def create_stock_item(item_data: dict, current_user: User = Depends(get_current_user)):
     item_id = str(uuid.uuid4())
-    item = {
-        "id": item_id,
-        "user_id": current_user.id,
-        **item_data,
-        "created_at": datetime.utcnow()
-    }
+    item = {"id": item_id, "user_id": current_user.id, **item_data, "created_at": datetime.utcnow().isoformat()}
     await db.stock_items.insert_one(item)
-    return StockItem(**item)
+    return item
 
 @api_router.put("/casa/stock/{item_id}")
-async def update_stock_item(
-    item_id: str,
-    item_data: dict,
-    current_user: User = Depends(get_current_user)
-):
-    # If quantity is 0, move to shopping list
+async def update_stock_item(item_id: str, item_data: dict, current_user: User = Depends(get_current_user)):
     if item_data.get("quantity") == 0:
         item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id})
         if item:
-            shopping_item = {
-                "id": str(uuid.uuid4()),
-                "user_id": current_user.id,
-                "name": item["name"],
-                "category": item.get("category"),
-                "checked": False,
-                "created_at": datetime.utcnow()
-            }
+            shopping_item = {"id": str(uuid.uuid4()), "user_id": current_user.id, "name": item["name"], "category": item.get("category"), "checked": False, "created_at": datetime.utcnow().isoformat()}
             await db.shopping_list.insert_one(shopping_item)
     
-    result = await db.stock_items.update_one(
-        {"id": item_id, "user_id": current_user.id},
-        {"$set": item_data}
-    )
-    
+    result = await db.stock_items.update_one({"id": item_id, "user_id": current_user.id}, {"$set": item_data})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Item not found")
-    
     return {"message": "Item updated"}
 
 @api_router.delete("/casa/stock/{item_id}")
-async def delete_stock_item(
-    item_id: str,
-    current_user: User = Depends(get_current_user)
-):
+async def delete_stock_item(item_id: str, current_user: User = Depends(get_current_user)):
     result = await db.stock_items.delete_one({"id": item_id, "user_id": current_user.id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Item not found")
     return {"message": "Item deleted"}
 
-@api_router.get("/casa/shopping", response_model=List[ShoppingListItem])
+@api_router.get("/casa/shopping")
 async def get_shopping_list(current_user: User = Depends(get_current_user)):
     items = await db.shopping_list.find({"user_id": current_user.id}).to_list(1000)
-    return [ShoppingListItem(**item) for item in items]
+    return items
 
-@api_router.post("/casa/shopping", response_model=ShoppingListItem)
-async def create_shopping_item(
-    item_data: dict,
-    current_user: User = Depends(get_current_user)
-):
+@api_router.post("/casa/shopping")
+async def create_shopping_item(item_data: dict, current_user: User = Depends(get_current_user)):
     item_id = str(uuid.uuid4())
-    item = {
-        "id": item_id,
-        "user_id": current_user.id,
-        **item_data,
-        "checked": False,
-        "created_at": datetime.utcnow()
-    }
+    item = {"id": item_id, "user_id": current_user.id, **item_data, "checked": False, "created_at": datetime.utcnow().isoformat()}
     await db.shopping_list.insert_one(item)
-    return ShoppingListItem(**item)
+    return item
 
 @api_router.put("/casa/shopping/{item_id}")
-async def update_shopping_item(
-    item_id: str,
-    item_data: dict,
-    current_user: User = Depends(get_current_user)
-):
-    result = await db.shopping_list.update_one(
-        {"id": item_id, "user_id": current_user.id},
-        {"$set": item_data}
-    )
+async def update_shopping_item(item_id: str, item_data: dict, current_user: User = Depends(get_current_user)):
+    result = await db.shopping_list.update_one({"id": item_id, "user_id": current_user.id}, {"$set": item_data})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Item not found")
     return {"message": "Item updated"}
 
 @api_router.delete("/casa/shopping/{item_id}")
-async def delete_shopping_item(
-    item_id: str,
-    current_user: User = Depends(get_current_user)
-):
+async def delete_shopping_item(item_id: str, current_user: User = Depends(get_current_user)):
     result = await db.shopping_list.delete_one({"id": item_id, "user_id": current_user.id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Item not found")
     return {"message": "Item deleted"}
 
-# Continue in next part due to length...
+# Import and setup module routes
+import routes_modules
+routes_modules.db = db
+routes_modules.get_current_user = get_current_user
+
+# Include all routes
+app.include_router(api_router)
+app.include_router(routes_modules.router, prefix="/api")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
