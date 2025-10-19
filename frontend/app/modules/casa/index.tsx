@@ -16,6 +16,12 @@ export default function CasaIndex() {
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.title}>Minha Casa</Text>
+        <TouchableOpacity 
+          onPress={() => router.push('/modules/casa/settings' as any)} 
+          style={styles.settingsButton}
+        >
+          <Ionicons name="settings-outline" size={24} color={COLORS.text} />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.content}>
