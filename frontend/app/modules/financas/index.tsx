@@ -45,7 +45,12 @@ export default function FinancasIndex() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Contas Bancárias ({accounts.length})</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Contas Bancárias ({accounts.length})</Text>
+            <TouchableOpacity onPress={() => router.push('/modules/financas/add-account' as any)}>
+              <Ionicons name="add-circle" size={24} color={user?.accent_color || COLORS.primary} />
+            </TouchableOpacity>
+          </View>
           {accounts.length === 0 ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>Nenhuma conta cadastrada</Text>
