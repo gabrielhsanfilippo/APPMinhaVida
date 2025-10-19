@@ -251,6 +251,80 @@ async def delete_shopping_item(item_id: str, current_user: User = Depends(get_cu
         raise HTTPException(status_code=404, detail="Item not found")
     return {"message": "Item deleted"}
 
+# ============ UNIFIED CALENDAR ROUTES ============
+@api_router.get("/calendar/events")
+async def get_all_calendar_events(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    """Get all events from all modules for the calendar"""
+    all_events = []
+    
+    # Get regular events
+    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+    for event in events:
+        all_events.append({
+            "id": event["id"],
+            "title": event["title"],
+            "date": event.get("date"),
+            "time": event.get("time"),
+            "type": "event",
+            "module": "rotinas"
+        })
+    
+    # Get workouts
+    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
+    for workout in workouts:
+        if workout.get("completed_date"):
+            all_events.append({
+                "id": workout["id"],
+                "title": f"Treino - {workout.get('day_of_week', 'N/A')}",
+                "date": workout["completed_date"],
+                "type": "workout",
+                "module": "treinos",
+                "completed": workout.get("completed", False)
+            })
+    
+    # Get pet vaccines/vet visits
+    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
+    for pet in pets:
+        for vaccine in pet.get("vaccines", []):
+            if vaccine.get("next_date"):
+                all_events.append({
+                    "id": f"vaccine_{pet['id']}_{vaccine.get('name', 'vaccine')}",
+                    "title": f"Vacina {vaccine.get('name', 'N/A')} - {pet.get('name', 'Pet')}",
+                    "date": vaccine["next_date"],
+                    "type": "vaccine",
+                    "module": "pets"
+                })
+    
+    # Get monthly bills
+    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
+    for bill in bills:
+        all_events.append({
+            "id": bill["id"],
+            "title": f"Conta: {bill.get('name', 'N/A')}",
+            "date": None,
+            "due_day": bill.get("due_day"),
+            "type": "bill",
+            "module": "financas"
+        })
+    
+    # Get trips
+    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
+    for trip in trips:
+        all_events.append({
+            "id": trip["id"],
+            "title": f"Viagem: {trip.get('destination', 'N/A')}",
+            "date": trip.get("start_date"),
+            "end_date": trip.get("end_date"),
+            "type": "trip",
+            "module": "viagens"
+        })
+    
+    return {"events": all_events}
+
 # Import and setup module routes
 import routes_modules
 routes_modules.db = db
