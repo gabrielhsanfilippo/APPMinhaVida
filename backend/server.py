@@ -227,7 +227,7 @@ async def delete_stock_item(item_id: str, current_user: User = Depends(get_curre
 
 @api_router.get("/casa/shopping")
 async def get_shopping_list(current_user: User = Depends(get_current_user)):
-    items = await db.shopping_list.find({"user_id": current_user.id}).to_list(1000)
+    items = await db.shopping_list.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return items
 
 @api_router.post("/casa/shopping")
