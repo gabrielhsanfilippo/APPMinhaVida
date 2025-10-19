@@ -161,7 +161,7 @@ async def update_profile(update_data: dict, current_user: User = Depends(get_cur
 # ============ ADMIN ROUTES ============
 @api_router.get("/admin/users", response_model=List[UserManagement])
 async def get_all_users(admin: User = Depends(get_admin_user)):
-    users = await db.users.find().to_list(1000)
+    users = await db.users.find({}, {"_id": 0}).to_list(1000)
     return [UserManagement(id=u["id"], name=u["name"], email=u["email"], role=u["role"], created_at=u["created_at"], active_modules=u.get("active_modules", [])) for u in users]
 
 @api_router.put("/admin/users/{user_id}/role")
