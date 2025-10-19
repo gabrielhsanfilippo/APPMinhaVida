@@ -154,7 +154,7 @@ async def update_profile(update_data: dict, current_user: User = Depends(get_cur
     if update_dict:
         await db.users.update_one({"id": current_user.id}, {"$set": update_dict})
     
-    updated_user = await db.users.find_one({"id": current_user.id})
+    updated_user = await db.users.find_one({"id": current_user.id}, {"_id": 0})
     updated_user.pop("password")
     return User(**updated_user)
 
