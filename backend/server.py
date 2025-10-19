@@ -312,7 +312,7 @@ async def get_all_calendar_events(
         })
     
     # Get trips
-    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     for trip in trips:
         all_events.append({
             "id": trip["id"],
