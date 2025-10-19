@@ -1,37 +1,92 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import api from '../../../utils/api';
 
 export default function SaudeIndex() {
   const router = useRouter();
   const { user } = useAuth();
+  const [members, setMembers] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    loadMembers();
+  }, []);
+
+  const loadMembers = async () => {
+    try {
+      const response = await api.get('/health/members');
+      setMembers(response.data);
+    } catch (error) {
+      console.error('Error loading members:', error);
+    }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadMembers();
+    setRefreshing(false);
+  };
+
+  const calculateAge = (birthDate: string) => {
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  };
 
   return (
     <View style={styles.container}>
       <ModuleHeader title="Minha Saúde" color="#FCBAD3" />
 
-      <ScrollView style={styles.content}>
-        <View style={styles.infoCard}>
-          <Ionicons name="fitness" size={48} color="#FCBAD3" />
-          <Text style={styles.infoTitle}>Módulo de Saúde</Text>
-          <Text style={styles.infoDescription}>
-            Aqui você poderá gerenciar a saúde de todos os membros da família, incluindo:
-          </Text>
-          <View style={styles.featuresList}>
-            <Text style={styles.featureItem}>• Informações pessoais e medidas</Text>
-            <Text style={styles.featureItem}>• Histórico de vacinas</Text>
-            <Text style={styles.featureItem}>• Medicamentos recorrentes</Text>
-            <Text style={styles.featureItem}>• Upload de exames</Text>
-            <Text style={styles.featureItem}>• Gráficos de evolução</Text>
-            <Text style={styles.featureItem}>• Fotos de progresso</Text>
+      <ScrollView
+        style={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {members.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons name="people-outline" size={64} color={COLORS.textSecondary} />
+            <Text style={styles.emptyText}>Nenhum membro cadastrado</Text>
+            <Text style={styles.emptySubtext}>Adicione você ou membros da família</Text>
           </View>
-          <Text style={styles.developmentText}>🚧 Em desenvolvimento</Text>
-        </View>
+        ) : (
+          members.map((member) => (
+            <TouchableOpacity
+              key={member.id}
+              style={styles.memberCard}
+              onPress={() => alert('Detalhes do membro - Em desenvolvimento')}
+            >
+              <View style={styles.memberAvatar}>
+                <Ionicons name="person" size={32} color={COLORS.white} />
+              </View>
+              <View style={styles.memberInfo}>
+                <Text style={styles.memberName}>{member.name}</Text>
+                <Text style={styles.memberRelation}>{member.relationship}</Text>
+                <Text style={styles.memberAge}>{calculateAge(member.birth_date)} anos</Text>
+                {member.blood_type && (
+                  <Text style={styles.memberBlood}>Tipo: {member.blood_type}</Text>
+                )}
+              </View>
+              <Ionicons name="chevron-forward" size={24} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          ))
+        )}
       </ScrollView>
+
+      <TouchableOpacity
+        style={[styles.fab, { backgroundColor: user?.accent_color || COLORS.primary }]}
+        onPress={() => router.push('/modules/saude/add-member' as any)}
+      >
+        <Ionicons name="add" size={32} color={COLORS.white} />
+      </TouchableOpacity>
     </View>
   );
 }
