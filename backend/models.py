@@ -67,6 +67,7 @@ class ShoppingListItem(BaseModel):
     id: str
     user_id: str
     name: str
+    quantity: int = 1
     category: Optional[str] = None
     checked: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
