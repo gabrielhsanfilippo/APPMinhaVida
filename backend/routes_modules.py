@@ -45,6 +45,7 @@ async def create_event(event_data: dict, current_user: User = Depends(get_curren
     event_id = str(uuid.uuid4())
     event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
     await db.events.insert_one(event)
+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return event
 
 @router.put("/events/{event_id}")
