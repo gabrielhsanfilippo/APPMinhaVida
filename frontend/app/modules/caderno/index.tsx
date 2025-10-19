@@ -76,7 +76,7 @@ export default function CadernoIndex() {
 
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: user?.accent_color || COLORS.primary }]}
-        onPress={() => alert('Criar caderno - Em desenvolvimento')}
+        onPress={() => router.push('/modules/caderno/add-notebook' as any)}
       >
         <Ionicons name="add" size={32} color={COLORS.white} />
       </TouchableOpacity>
