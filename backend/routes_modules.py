@@ -11,33 +11,33 @@ router = APIRouter()
 db = None
 _get_current_user = None
 
-# Helper to get current user
-async def get_current_user_dep(user = Depends(lambda: _get_current_user)):
-    return await user
-
 # ============ EVENTS & APPOINTMENTS ROUTES ============
 @router.get("/events", response_model=List[Event])
-async def get_events(current_user: User = Depends(get_current_user_dep)):
-    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+async def get_events(current_user: User = Depends(lambda: _get_current_user)):
+    user = await current_user if callable(current_user) else current_user
+    events = await db.events.find({"user_id": user.id}).to_list(1000)
     return [Event(**event) for event in events]
 
 @router.post("/events", response_model=Event)
-async def create_event(event_data: dict, current_user: User = Depends(get_current_user_dep)):
+async def create_event(event_data: dict, current_user: User = Depends(lambda: _get_current_user)):
+    user = await current_user if callable(current_user) else current_user
     event_id = str(uuid.uuid4())
-    event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
+    event = {"id": event_id, "user_id": user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
     await db.events.insert_one(event)
     return Event(**event)
 
 @router.put("/events/{event_id}")
-async def update_event(event_id: str, event_data: dict, current_user: User = Depends(get_current_user_dep)):
-    result = await db.events.update_one({"id": event_id, "user_id": current_user.id}, {"$set": event_data})
+async def update_event(event_id: str, event_data: dict, current_user: User = Depends(lambda: _get_current_user)):
+    user = await current_user if callable(current_user) else current_user
+    result = await db.events.update_one({"id": event_id, "user_id": user.id}, {"$set": event_data})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event updated"}
 
 @router.delete("/events/{event_id}")
-async def delete_event(event_id: str, current_user: User = Depends(get_current_user_dep)):
-    result = await db.events.delete_one({"id": event_id, "user_id": current_user.id})
+async def delete_event(event_id: str, current_user: User = Depends(lambda: _get_current_user)):
+    user = await current_user if callable(current_user) else current_user
+    result = await db.events.delete_one({"id": event_id, "user_id": user.id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event deleted"}
