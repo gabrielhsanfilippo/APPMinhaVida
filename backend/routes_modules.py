@@ -22,7 +22,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")
         
-        user = await db.users.find_one({"id": user_id})
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
         
@@ -64,7 +64,7 @@ async def delete_event(event_id: str, current_user: User = Depends(get_current_u
 # ============ WORKOUTS ROUTES ============
 @router.get("/workouts")
 async def get_workouts(current_user: User = Depends(get_current_user_from_token)):
-    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return workouts
 
 @router.post("/workouts")
@@ -105,7 +105,7 @@ async def get_exercises():
 # ============ PETS ROUTES ============
 @router.get("/pets")
 async def get_pets(current_user: User = Depends(get_current_user_from_token)):
-    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return pets
 
 @router.post("/pets")
@@ -132,7 +132,7 @@ async def delete_pet(pet_id: str, current_user: User = Depends(get_current_user_
 # ============ FINANCE ROUTES ============
 @router.get("/finance/accounts")
 async def get_bank_accounts(current_user: User = Depends(get_current_user_from_token)):
-    accounts = await db.bank_accounts.find({"user_id": current_user.id}).to_list(1000)
+    accounts = await db.bank_accounts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return accounts
 
 @router.post("/finance/accounts")
@@ -144,7 +144,7 @@ async def create_bank_account(account_data: dict, current_user: User = Depends(g
 
 @router.get("/finance/transactions")
 async def get_transactions(current_user: User = Depends(get_current_user_from_token)):
-    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+    transactions = await db.transactions.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return transactions
 
 @router.post("/finance/transactions")
@@ -168,7 +168,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
 
 @router.get("/finance/bills")
 async def get_monthly_bills(current_user: User = Depends(get_current_user_from_token)):
-    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return bills
 
 @router.post("/finance/bills")
@@ -180,7 +180,7 @@ async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_
 
 @router.get("/finance/salary")
 async def get_salary(current_user: User = Depends(get_current_user_from_token)):
-    salary = await db.salaries.find_one({"user_id": current_user.id})
+    salary = await db.salaries.find_one({"user_id": current_user.id}, {"_id": 0})
     return salary if salary else None
 
 @router.post("/finance/salary")
@@ -193,7 +193,7 @@ async def create_salary(salary_data: dict, current_user: User = Depends(get_curr
 # ============ HEALTH ROUTES ============
 @router.get("/health/members")
 async def get_family_members(current_user: User = Depends(get_current_user_from_token)):
-    members = await db.family_members.find({"user_id": current_user.id}).to_list(1000)
+    members = await db.family_members.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return members
 
 @router.post("/health/members")
@@ -213,7 +213,7 @@ async def update_family_member(member_id: str, member_data: dict, current_user: 
 # ============ HOBBIES ROUTES ============
 @router.get("/hobbies")
 async def get_hobbies(current_user: User = Depends(get_current_user_from_token)):
-    hobbies = await db.hobbies.find({"user_id": current_user.id}).to_list(1000)
+    hobbies = await db.hobbies.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return hobbies
 
 @router.post("/hobbies")
@@ -240,7 +240,7 @@ async def delete_hobby(hobby_id: str, current_user: User = Depends(get_current_u
 # ============ TRIPS ROUTES ============
 @router.get("/trips")
 async def get_trips(current_user: User = Depends(get_current_user_from_token)):
-    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return trips
 
 @router.post("/trips")
@@ -267,7 +267,7 @@ async def delete_trip(trip_id: str, current_user: User = Depends(get_current_use
 # ============ NOTEBOOKS ROUTES ============
 @router.get("/notebooks")
 async def get_notebooks(current_user: User = Depends(get_current_user_from_token)):
-    notebooks = await db.notebooks.find({"user_id": current_user.id}).to_list(1000)
+    notebooks = await db.notebooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return notebooks
 
 @router.post("/notebooks")
