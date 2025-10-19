@@ -87,7 +87,12 @@ export default function RotinasIndex() {
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Próximos ({upcomingEvents.length})</Text>
                 {upcomingEvents.map((event) => (
-                  <TouchableOpacity key={event.id} style={styles.eventCard}>
+                  <TouchableOpacity 
+                    key={event.id} 
+                    style={styles.eventCard}
+                    onPress={() => handleEventPress(event.id)}
+                    activeOpacity={0.7}
+                  >
                     <View style={[styles.eventIcon, { backgroundColor: '#4ECDC4' }]}>
                       <Ionicons
                         name={event.event_type === 'birthday' ? 'gift' : 'calendar'}
@@ -106,7 +111,13 @@ export default function RotinasIndex() {
                         </Text>
                       )}
                     </View>
-                    <Ionicons name="chevron-forward" size={24} color={COLORS.textSecondary} />
+                    <TouchableOpacity
+                      onPress={(e) => deleteEvent(event.id, e)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      style={styles.deleteButton}
+                    >
+                      <Ionicons name="trash-outline" size={20} color={COLORS.danger} />
+                    </TouchableOpacity>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -116,7 +127,12 @@ export default function RotinasIndex() {
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Passados ({pastEvents.length})</Text>
                 {pastEvents.map((event) => (
-                  <TouchableOpacity key={event.id} style={[styles.eventCard, styles.pastEventCard]}>
+                  <TouchableOpacity 
+                    key={event.id} 
+                    style={[styles.eventCard, styles.pastEventCard]}
+                    onPress={() => handleEventPress(event.id)}
+                    activeOpacity={0.7}
+                  >
                     <View style={[styles.eventIcon, { backgroundColor: COLORS.textSecondary }]}>
                       <Ionicons
                         name={event.event_type === 'birthday' ? 'gift' : 'calendar'}
@@ -130,6 +146,13 @@ export default function RotinasIndex() {
                         {format(new Date(event.date), "dd/MM/yyyy", { locale: ptBR })}
                       </Text>
                     </View>
+                    <TouchableOpacity
+                      onPress={(e) => deleteEvent(event.id, e)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      style={styles.deleteButton}
+                    >
+                      <Ionicons name="trash-outline" size={20} color={COLORS.danger} />
+                    </TouchableOpacity>
                   </TouchableOpacity>
                 ))}
               </View>
