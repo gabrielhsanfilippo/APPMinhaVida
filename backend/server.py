@@ -195,7 +195,7 @@ async def get_logo():
 # ============ CASA (HOME) ROUTES ============
 @api_router.get("/casa/stock")
 async def get_stock(current_user: User = Depends(get_current_user)):
-    items = await db.stock_items.find({"user_id": current_user.id}).to_list(1000)
+    items = await db.stock_items.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return items
 
 @api_router.post("/casa/stock")
