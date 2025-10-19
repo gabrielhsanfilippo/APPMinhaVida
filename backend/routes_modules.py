@@ -37,7 +37,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
 # ============ EVENTS & APPOINTMENTS ROUTES ============
 @router.get("/events")
 async def get_events(current_user: User = Depends(get_current_user_from_token)):
-    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     return events
 
 @router.post("/events")
