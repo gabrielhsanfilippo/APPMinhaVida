@@ -1,768 +1,787 @@
-diff --git a/backend/routes_modules.py b/backend/routes_modules.py
-index cd2b989..78f5e9a 100644
---- a/backend/routes_modules.py
-+++ b/backend/routes_modules.py
-@@ -22,7 +22,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
-         if not user_id:
-             raise HTTPException(status_code=401, detail="Invalid token")
-         
--        user = await db.users.find_one({"id": user_id})
-+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
-         if not user:
-             raise HTTPException(status_code=404, detail="User not found")
-         
-@@ -37,7 +37,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
- # ============ EVENTS & APPOINTMENTS ROUTES ============
- @router.get("/events")
- async def get_events(current_user: User = Depends(get_current_user_from_token)):
--    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return events
- 
- @router.post("/events")
-@@ -45,6 +45,8 @@ async def create_event(event_data: dict, current_user: User = Depends(get_curren
-     event_id = str(uuid.uuid4())
-     event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
-     await db.events.insert_one(event)
-+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
-+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return event
- 
- @router.put("/events/{event_id}")
-@@ -64,7 +66,7 @@ async def delete_event(event_id: str, current_user: User = Depends(get_current_u
- # ============ WORKOUTS ROUTES ============
- @router.get("/workouts")
- async def get_workouts(current_user: User = Depends(get_current_user_from_token)):
--    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return workouts
- 
- @router.post("/workouts")
-@@ -72,6 +74,8 @@ async def create_workout(workout_data: dict, current_user: User = Depends(get_cu
-     workout_id = str(uuid.uuid4())
-     workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
-     await db.workouts.insert_one(workout)
-+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
-+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return workout
- 
- @router.put("/workouts/{workout_id}")
-@@ -105,7 +109,7 @@ async def get_exercises():
- # ============ PETS ROUTES ============
- @router.get("/pets")
- async def get_pets(current_user: User = Depends(get_current_user_from_token)):
--    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return pets
- 
- @router.post("/pets")
-@@ -113,6 +117,7 @@ async def create_pet(pet_data: dict, current_user: User = Depends(get_current_us
-     pet_id = str(uuid.uuid4())
-     pet = {"id": pet_id, "user_id": current_user.id, **pet_data, "created_at": datetime.utcnow().isoformat()}
-     await db.pets.insert_one(pet)
-+    pet.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return pet
- 
- @router.put("/pets/{pet_id}")
-@@ -132,7 +137,7 @@ async def delete_pet(pet_id: str, current_user: User = Depends(get_current_user_
- # ============ FINANCE ROUTES ============
- @router.get("/finance/accounts")
- async def get_bank_accounts(current_user: User = Depends(get_current_user_from_token)):
--    accounts = await db.bank_accounts.find({"user_id": current_user.id}).to_list(1000)
-+    accounts = await db.bank_accounts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return accounts
- 
- @router.post("/finance/accounts")
-@@ -140,11 +145,12 @@ async def create_bank_account(account_data: dict, current_user: User = Depends(g
-     account_id = str(uuid.uuid4())
-     account = {"id": account_id, "user_id": current_user.id, **account_data, "created_at": datetime.utcnow().isoformat()}
-     await db.bank_accounts.insert_one(account)
-+    account.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return account
- 
- @router.get("/finance/transactions")
- async def get_transactions(current_user: User = Depends(get_current_user_from_token)):
--    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
-+    transactions = await db.transactions.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return transactions
- 
- @router.post("/finance/transactions")
-@@ -152,6 +158,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
-     transaction_id = str(uuid.uuid4())
-     transaction = {"id": transaction_id, "user_id": current_user.id, **transaction_data, "created_at": datetime.utcnow().isoformat()}
-     await db.transactions.insert_one(transaction)
-+    transaction.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     
-     if transaction_data["type"] == "income":
-         await db.bank_accounts.update_one(
-@@ -168,7 +175,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
- 
- @router.get("/finance/bills")
- async def get_monthly_bills(current_user: User = Depends(get_current_user_from_token)):
--    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return bills
- 
- @router.post("/finance/bills")
-@@ -176,11 +183,12 @@ async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_
-     bill_id = str(uuid.uuid4())
-     bill = {"id": bill_id, "user_id": current_user.id, **bill_data, "created_at": datetime.utcnow().isoformat()}
-     await db.monthly_bills.insert_one(bill)
-+    bill.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return bill
- 
- @router.get("/finance/salary")
- async def get_salary(current_user: User = Depends(get_current_user_from_token)):
--    salary = await db.salaries.find_one({"user_id": current_user.id})
-+    salary = await db.salaries.find_one({"user_id": current_user.id}, {"_id": 0})
-     return salary if salary else None
- 
- @router.post("/finance/salary")
-@@ -193,7 +201,7 @@ async def create_salary(salary_data: dict, current_user: User = Depends(get_curr
- # ============ HEALTH ROUTES ============
- @router.get("/health/members")
- async def get_family_members(current_user: User = Depends(get_current_user_from_token)):
--    members = await db.family_members.find({"user_id": current_user.id}).to_list(1000)
-+    members = await db.family_members.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return members
- 
- @router.post("/health/members")
-@@ -201,6 +209,7 @@ async def create_family_member(member_data: dict, current_user: User = Depends(g
-     member_id = str(uuid.uuid4())
-     member = {"id": member_id, "user_id": current_user.id, **member_data, "created_at": datetime.utcnow().isoformat()}
-     await db.family_members.insert_one(member)
-+    member.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return member
- 
- @router.put("/health/members/{member_id}")
-@@ -213,7 +222,7 @@ async def update_family_member(member_id: str, member_data: dict, current_user:
- # ============ HOBBIES ROUTES ============
- @router.get("/hobbies")
- async def get_hobbies(current_user: User = Depends(get_current_user_from_token)):
--    hobbies = await db.hobbies.find({"user_id": current_user.id}).to_list(1000)
-+    hobbies = await db.hobbies.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return hobbies
- 
- @router.post("/hobbies")
-@@ -221,6 +230,7 @@ async def create_hobby(hobby_data: dict, current_user: User = Depends(get_curren
-     hobby_id = str(uuid.uuid4())
-     hobby = {"id": hobby_id, "user_id": current_user.id, **hobby_data, "created_at": datetime.utcnow().isoformat()}
-     await db.hobbies.insert_one(hobby)
-+    hobby.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return hobby
- 
- @router.put("/hobbies/{hobby_id}")
-@@ -240,7 +250,7 @@ async def delete_hobby(hobby_id: str, current_user: User = Depends(get_current_u
- # ============ TRIPS ROUTES ============
- @router.get("/trips")
- async def get_trips(current_user: User = Depends(get_current_user_from_token)):
--    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return trips
- 
- @router.post("/trips")
-@@ -248,6 +258,7 @@ async def create_trip(trip_data: dict, current_user: User = Depends(get_current_
-     trip_id = str(uuid.uuid4())
-     trip = {"id": trip_id, "user_id": current_user.id, **trip_data, "created_at": datetime.utcnow().isoformat()}
-     await db.trips.insert_one(trip)
-+    trip.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return trip
- 
- @router.put("/trips/{trip_id}")
-@@ -267,7 +278,7 @@ async def delete_trip(trip_id: str, current_user: User = Depends(get_current_use
- # ============ NOTEBOOKS ROUTES ============
- @router.get("/notebooks")
- async def get_notebooks(current_user: User = Depends(get_current_user_from_token)):
--    notebooks = await db.notebooks.find({"user_id": current_user.id}).to_list(1000)
-+    notebooks = await db.notebooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return notebooks
- 
- @router.post("/notebooks")
-@@ -275,6 +286,7 @@ async def create_notebook(notebook_data: dict, current_user: User = Depends(get_
-     notebook_id = str(uuid.uuid4())
-     notebook = {"id": notebook_id, "user_id": current_user.id, **notebook_data, "created_at": datetime.utcnow().isoformat(), "updated_at": datetime.utcnow().isoformat()}
-     await db.notebooks.insert_one(notebook)
-+    notebook.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return notebook
- 
- @router.put("/notebooks/{notebook_id}")
-diff --git a/backend/routes_modules_fixed.py b/backend/routes_modules_fixed.py
-new file mode 100644
-index 0000000..fd2c97b
---- /dev/null
-+++ b/backend/routes_modules_fixed.py
-@@ -0,0 +1,293 @@
-+# Routes for Events, Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks
-+from fastapi import APIRouter, Depends, HTTPException, Header
-+from models import *
-+from typing import List, Optional
-+import uuid
-+from datetime import datetime
-+import jwt
-+
-+router = APIRouter()
-+
-+# This will be injected from server.py
-+db = None
-+SECRET_KEY = None
-+ALGORITHM = "HS256"
-+
-+async def get_current_user_from_token(authorization: str = Header(...)):
-+    """Extract and validate user from JWT token"""
-+    try:
-+        token = authorization.replace("Bearer ", "")
-+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-+        user_id = payload.get("sub")
-+        if not user_id:
-+            raise HTTPException(status_code=401, detail="Invalid token")
-+        
-+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
-+        if not user:
-+            raise HTTPException(status_code=404, detail="User not found")
-+        
-+        return User(**user)
-+    except jwt.ExpiredSignatureError:
-+        raise HTTPException(status_code=401, detail="Token expired")
-+    except jwt.JWTError:
-+        raise HTTPException(status_code=401, detail="Invalid token")
-+    except Exception as e:
-+        raise HTTPException(status_code=401, detail=str(e))
-+
-+# ============ EVENTS & APPOINTMENTS ROUTES ============
-+@router.get("/events")
-+async def get_events(current_user: User = Depends(get_current_user_from_token)):
-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return events
-+
-+@router.post("/events")
-+async def create_event(event_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    event_id = str(uuid.uuid4())
-+    event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.events.insert_one(event)
-+    return event
-+
-+@router.put("/events/{event_id}")
-+async def update_event(event_id: str, event_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.events.update_one({"id": event_id, "user_id": current_user.id}, {"$set": event_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Event not found")
-+    return {"message": "Event updated"}
-+
-+@router.delete("/events/{event_id}")
-+async def delete_event(event_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.events.delete_one({"id": event_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Event not found")
-+    return {"message": "Event deleted"}
-+
-+# ============ WORKOUTS ROUTES ============
-+@router.get("/workouts")
-+async def get_workouts(current_user: User = Depends(get_current_user_from_token)):
-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return workouts
-+
-+@router.post("/workouts")
-+async def create_workout(workout_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    workout_id = str(uuid.uuid4())
-+    workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.workouts.insert_one(workout)
-+    return workout
-+
-+@router.put("/workouts/{workout_id}")
-+async def update_workout(workout_id: str, workout_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.workouts.update_one({"id": workout_id, "user_id": current_user.id}, {"$set": workout_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Workout not found")
-+    return {"message": "Workout updated"}
-+
-+@router.delete("/workouts/{workout_id}")
-+async def delete_workout(workout_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.workouts.delete_one({"id": workout_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Workout not found")
-+    return {"message": "Workout deleted"}
-+
-+@router.get("/exercises")
-+async def get_exercises():
-+    exercises = [
-+        {"id": "1", "name": "Supino Reto", "muscle_group": "Peito", "description": "Exercício para peitoral"},
-+        {"id": "2", "name": "Agachamento", "muscle_group": "Pernas", "description": "Exercício para pernas"},
-+        {"id": "3", "name": "Rosca Direta", "muscle_group": "Bíceps", "description": "Exercício para bíceps"},
-+        {"id": "4", "name": "Tríceps Testa", "muscle_group": "Tríceps", "description": "Exercício para tríceps"},
-+        {"id": "5", "name": "Desenvolvimento", "muscle_group": "Ombros", "description": "Exercício para ombros"},
-+        {"id": "6", "name": "Remada Curvada", "muscle_group": "Costas", "description": "Exercício para costas"},
-+        {"id": "7", "name": "Leg Press", "muscle_group": "Pernas", "description": "Exercício para pernas"},
-+        {"id": "8", "name": "Elevação Lateral", "muscle_group": "Ombros", "description": "Exercício para ombros"},
-+    ]
-+    return exercises
-+
-+# ============ PETS ROUTES ============
-+@router.get("/pets")
-+async def get_pets(current_user: User = Depends(get_current_user_from_token)):
-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return pets
-+
-+@router.post("/pets")
-+async def create_pet(pet_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    pet_id = str(uuid.uuid4())
-+    pet = {"id": pet_id, "user_id": current_user.id, **pet_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.pets.insert_one(pet)
-+    return pet
-+
-+@router.put("/pets/{pet_id}")
-+async def update_pet(pet_id: str, pet_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.pets.update_one({"id": pet_id, "user_id": current_user.id}, {"$set": pet_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Pet not found")
-+    return {"message": "Pet updated"}
-+
-+@router.delete("/pets/{pet_id}")
-+async def delete_pet(pet_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.pets.delete_one({"id": pet_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Pet not found")
-+    return {"message": "Pet deleted"}
-+
-+# ============ FINANCE ROUTES ============
-+@router.get("/finance/accounts")
-+async def get_bank_accounts(current_user: User = Depends(get_current_user_from_token)):
-+    accounts = await db.bank_accounts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return accounts
-+
-+@router.post("/finance/accounts")
-+async def create_bank_account(account_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    account_id = str(uuid.uuid4())
-+    account = {"id": account_id, "user_id": current_user.id, **account_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.bank_accounts.insert_one(account)
-+    return account
-+
-+@router.get("/finance/transactions")
-+async def get_transactions(current_user: User = Depends(get_current_user_from_token)):
-+    transactions = await db.transactions.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return transactions
-+
-+@router.post("/finance/transactions")
-+async def create_transaction(transaction_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    transaction_id = str(uuid.uuid4())
-+    transaction = {"id": transaction_id, "user_id": current_user.id, **transaction_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.transactions.insert_one(transaction)
-+    
-+    if transaction_data["type"] == "income":
-+        await db.bank_accounts.update_one(
-+            {"id": transaction_data["account_id"]},
-+            {"$inc": {"balance": transaction_data["amount"]}}
-+        )
-+    else:
-+        await db.bank_accounts.update_one(
-+            {"id": transaction_data["account_id"]},
-+            {"$inc": {"balance": -transaction_data["amount"]}}
-+        )
-+    
-+    return transaction
-+
-+@router.get("/finance/bills")
-+async def get_monthly_bills(current_user: User = Depends(get_current_user_from_token)):
-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return bills
-+
-+@router.post("/finance/bills")
-+async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    bill_id = str(uuid.uuid4())
-+    bill = {"id": bill_id, "user_id": current_user.id, **bill_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.monthly_bills.insert_one(bill)
-+    return bill
-+
-+@router.get("/finance/salary")
-+async def get_salary(current_user: User = Depends(get_current_user_from_token)):
-+    salary = await db.salaries.find_one({"user_id": current_user.id}, {"_id": 0})
-+    return salary if salary else None
-+
-+@router.post("/finance/salary")
-+async def create_salary(salary_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    salary_id = str(uuid.uuid4())
-+    salary = {"id": salary_id, "user_id": current_user.id, **salary_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.salaries.update_one({"user_id": current_user.id}, {"$set": salary}, upsert=True)
-+    return salary
-+
-+# ============ HEALTH ROUTES ============
-+@router.get("/health/members")
-+async def get_family_members(current_user: User = Depends(get_current_user_from_token)):
-+    members = await db.family_members.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return members
-+
-+@router.post("/health/members")
-+async def create_family_member(member_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    member_id = str(uuid.uuid4())
-+    member = {"id": member_id, "user_id": current_user.id, **member_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.family_members.insert_one(member)
-+    return member
-+
-+@router.put("/health/members/{member_id}")
-+async def update_family_member(member_id: str, member_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.family_members.update_one({"id": member_id, "user_id": current_user.id}, {"$set": member_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Family member not found")
-+    return {"message": "Member updated"}
-+
-+# ============ HOBBIES ROUTES ============
-+@router.get("/hobbies")
-+async def get_hobbies(current_user: User = Depends(get_current_user_from_token)):
-+    hobbies = await db.hobbies.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return hobbies
-+
-+@router.post("/hobbies")
-+async def create_hobby(hobby_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    hobby_id = str(uuid.uuid4())
-+    hobby = {"id": hobby_id, "user_id": current_user.id, **hobby_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.hobbies.insert_one(hobby)
-+    return hobby
-+
-+@router.put("/hobbies/{hobby_id}")
-+async def update_hobby(hobby_id: str, hobby_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.hobbies.update_one({"id": hobby_id, "user_id": current_user.id}, {"$set": hobby_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Hobby not found")
-+    return {"message": "Hobby updated"}
-+
-+@router.delete("/hobbies/{hobby_id}")
-+async def delete_hobby(hobby_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.hobbies.delete_one({"id": hobby_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Hobby not found")
-+    return {"message": "Hobby deleted"}
-+
-+# ============ TRIPS ROUTES ============
-+@router.get("/trips")
-+async def get_trips(current_user: User = Depends(get_current_user_from_token)):
-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return trips
-+
-+@router.post("/trips")
-+async def create_trip(trip_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    trip_id = str(uuid.uuid4())
-+    trip = {"id": trip_id, "user_id": current_user.id, **trip_data, "created_at": datetime.utcnow().isoformat()}
-+    await db.trips.insert_one(trip)
-+    return trip
-+
-+@router.put("/trips/{trip_id}")
-+async def update_trip(trip_id: str, trip_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.trips.update_one({"id": trip_id, "user_id": current_user.id}, {"$set": trip_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Trip not found")
-+    return {"message": "Trip updated"}
-+
-+@router.delete("/trips/{trip_id}")
-+async def delete_trip(trip_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.trips.delete_one({"id": trip_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Trip not found")
-+    return {"message": "Trip deleted"}
-+
-+# ============ NOTEBOOKS ROUTES ============
-+@router.get("/notebooks")
-+async def get_notebooks(current_user: User = Depends(get_current_user_from_token)):
-+    notebooks = await db.notebooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-+    return notebooks
-+
-+@router.post("/notebooks")
-+async def create_notebook(notebook_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    notebook_id = str(uuid.uuid4())
-+    notebook = {"id": notebook_id, "user_id": current_user.id, **notebook_data, "created_at": datetime.utcnow().isoformat(), "updated_at": datetime.utcnow().isoformat()}
-+    await db.notebooks.insert_one(notebook)
-+    return notebook
-+
-+@router.put("/notebooks/{notebook_id}")
-+async def update_notebook(notebook_id: str, notebook_data: dict, current_user: User = Depends(get_current_user_from_token)):
-+    notebook_data["updated_at"] = datetime.utcnow().isoformat()
-+    result = await db.notebooks.update_one({"id": notebook_id, "user_id": current_user.id}, {"$set": notebook_data})
-+    if result.matched_count == 0:
-+        raise HTTPException(status_code=404, detail="Notebook not found")
-+    return {"message": "Notebook updated"}
-+
-+@router.delete("/notebooks/{notebook_id}")
-+async def delete_notebook(notebook_id: str, current_user: User = Depends(get_current_user_from_token)):
-+    result = await db.notebooks.delete_one({"id": notebook_id, "user_id": current_user.id})
-+    if result.deleted_count == 0:
-+        raise HTTPException(status_code=404, detail="Notebook not found")
-+    return {"message": "Notebook deleted"}
-diff --git a/backend/server.py b/backend/server.py
-index d3942f8..ed1a034 100644
---- a/backend/server.py
-+++ b/backend/server.py
-@@ -68,7 +68,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
-     except jwt.JWTError:
-         raise HTTPException(status_code=401, detail="Invalid token")
-     
--    user = await db.users.find_one({"id": user_id})
-+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
-     if user is None:
-         raise HTTPException(status_code=404, detail="User not found")
-     
-@@ -83,7 +83,7 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
- @app.on_event("startup")
- async def create_admin_user():
-     admin_email = "gabriel.sanfilippo@hotmail.com"
--    admin_exists = await db.users.find_one({"email": admin_email})
-+    admin_exists = await db.users.find_one({"email": admin_email}, {"_id": 0})
-     
-     if not admin_exists:
-         admin_id = str(uuid.uuid4())
-@@ -108,7 +108,7 @@ async def create_admin_user():
- # ============ AUTH ROUTES ============
- @api_router.post("/auth/register", response_model=Token)
- async def register(user_data: UserCreate):
--    existing_user = await db.users.find_one({"email": user_data.email})
-+    existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
-     if existing_user:
-         raise HTTPException(status_code=400, detail="Email already registered")
-     
-@@ -134,7 +134,7 @@ async def register(user_data: UserCreate):
- 
- @api_router.post("/auth/login", response_model=Token)
- async def login(credentials: UserLogin):
--    user = await db.users.find_one({"email": credentials.email})
-+    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
-     if not user or not verify_password(credentials.password, user["password"]):
-         raise HTTPException(status_code=401, detail="Invalid credentials")
-     
-@@ -154,14 +154,14 @@ async def update_profile(update_data: dict, current_user: User = Depends(get_cur
-     if update_dict:
-         await db.users.update_one({"id": current_user.id}, {"$set": update_dict})
-     
--    updated_user = await db.users.find_one({"id": current_user.id})
-+    updated_user = await db.users.find_one({"id": current_user.id}, {"_id": 0})
-     updated_user.pop("password")
-     return User(**updated_user)
- 
- # ============ ADMIN ROUTES ============
- @api_router.get("/admin/users", response_model=List[UserManagement])
- async def get_all_users(admin: User = Depends(get_admin_user)):
--    users = await db.users.find().to_list(1000)
-+    users = await db.users.find({}, {"_id": 0}).to_list(1000)
-     return [UserManagement(id=u["id"], name=u["name"], email=u["email"], role=u["role"], created_at=u["created_at"], active_modules=u.get("active_modules", [])) for u in users]
- 
- @api_router.put("/admin/users/{user_id}/role")
-@@ -189,13 +189,13 @@ async def update_logo(logo_data: dict, admin: User = Depends(get_admin_user)):
- 
- @api_router.get("/admin/logo")
- async def get_logo():
--    config = await db.app_config.find_one({"type": "global"})
-+    config = await db.app_config.find_one({"type": "global"}, {"_id": 0})
-     return {"logo": config.get("logo") if config else None}
- 
- # ============ CASA (HOME) ROUTES ============
- @api_router.get("/casa/stock")
- async def get_stock(current_user: User = Depends(get_current_user)):
--    items = await db.stock_items.find({"user_id": current_user.id}).to_list(1000)
-+    items = await db.stock_items.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return items
- 
- @api_router.post("/casa/stock")
-@@ -203,12 +203,13 @@ async def create_stock_item(item_data: dict, current_user: User = Depends(get_cu
-     item_id = str(uuid.uuid4())
-     item = {"id": item_id, "user_id": current_user.id, **item_data, "created_at": datetime.utcnow().isoformat()}
-     await db.stock_items.insert_one(item)
-+    item.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return item
- 
- @api_router.put("/casa/stock/{item_id}")
- async def update_stock_item(item_id: str, item_data: dict, current_user: User = Depends(get_current_user)):
-     if item_data.get("quantity") == 0:
--        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id})
-+        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id}, {"_id": 0})
-         if item:
-             shopping_item = {"id": str(uuid.uuid4()), "user_id": current_user.id, "name": item["name"], "category": item.get("category"), "checked": False, "created_at": datetime.utcnow().isoformat()}
-             await db.shopping_list.insert_one(shopping_item)
-@@ -227,7 +228,7 @@ async def delete_stock_item(item_id: str, current_user: User = Depends(get_curre
- 
- @api_router.get("/casa/shopping")
- async def get_shopping_list(current_user: User = Depends(get_current_user)):
--    items = await db.shopping_list.find({"user_id": current_user.id}).to_list(1000)
-+    items = await db.shopping_list.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     return items
- 
- @api_router.post("/casa/shopping")
-@@ -235,6 +236,7 @@ async def create_shopping_item(item_data: dict, current_user: User = Depends(get
-     item_id = str(uuid.uuid4())
-     item = {"id": item_id, "user_id": current_user.id, **item_data, "checked": False, "created_at": datetime.utcnow().isoformat()}
-     await db.shopping_list.insert_one(item)
-+    item.pop("_id", None)  # Remove MongoDB's _id field if it exists
-     return item
- 
- @api_router.put("/casa/shopping/{item_id}")
-@@ -262,7 +264,7 @@ async def get_all_calendar_events(
-     all_events = []
-     
-     # Get regular events
--    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     for event in events:
-         all_events.append({
-             "id": event["id"],
-@@ -274,7 +276,7 @@ async def get_all_calendar_events(
-         })
-     
-     # Get workouts
--    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     for workout in workouts:
-         if workout.get("completed_date"):
-             all_events.append({
-@@ -287,7 +289,7 @@ async def get_all_calendar_events(
-             })
-     
-     # Get pet vaccines/vet visits
--    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     for pet in pets:
-         for vaccine in pet.get("vaccines", []):
-             if vaccine.get("next_date"):
-@@ -300,7 +302,7 @@ async def get_all_calendar_events(
-                 })
-     
-     # Get monthly bills
--    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     for bill in bills:
-         all_events.append({
-             "id": bill["id"],
-@@ -312,7 +314,7 @@ async def get_all_calendar_events(
-         })
-     
-     # Get trips
--    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-     for trip in trips:
-         all_events.append({
-             "id": trip["id"],
+diff --git a/frontend/app/modules/casa/index.tsx b/frontend/app/modules/casa/index.tsx
+index df7731c..3ff4fc8 100644
+--- a/frontend/app/modules/casa/index.tsx
++++ b/frontend/app/modules/casa/index.tsx
+@@ -62,6 +62,9 @@ const styles = StyleSheet.create({
+   backButton: {
+     marginRight: SPACING.md,
+   },
++  settingsButton: {
++    padding: SPACING.xs,
++  },
+   title: {
+     fontSize: FONT_SIZES.xxl,
+     fontWeight: 'bold',
 diff --git a/model.patch b/model.patch
-index bb701b8..33be36d 100644
+index 6144562..e69de29 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,26 +0,0 @@
--diff --git a/frontend/app/(tabs)/dashboard.tsx b/frontend/app/(tabs)/dashboard.tsx
--index c9b6802..9bce5bb 100644
----- a/frontend/app/(tabs)/dashboard.tsx
--+++ b/frontend/app/(tabs)/dashboard.tsx
--@@ -109,7 +109,20 @@ export default function Dashboard() {
--               <TouchableOpacity
--                 key={module.id}
--                 style={[styles.moduleCard, { backgroundColor: module.color }]}
---                onPress={() => router.push(`/modules/${module.id}` as any)}
--+                onPress={() => {
--+                  const routes: any = {
--+                    'casa': '/modules/casa',
--+                    'rotinas': '/modules/rotinas',
--+                    'treinos': '/modules/treinos',
--+                    'pets': '/modules/pets',
--+                    'financas': '/modules/financas',
--+                    'saude': '/modules/saude',
--+                    'hobbies': '/modules/hobbies',
--+                    'viagens': '/modules/viagens',
--+                    'caderno': '/modules/caderno',
--+                  };
--+                  router.push(routes[module.id] as any);
--+                }}
--               >
--                 <Ionicons name={module.icon as any} size={32} color={COLORS.white} />
--                 <Text style={styles.moduleName}>{module.name}</Text>
-diff --git a/test_result.md b/test_result.md
-index e27e3f0..4a08e24 100644
---- a/test_result.md
-+++ b/test_result.md
-@@ -107,11 +107,11 @@ user_problem_statement: "Fix backend API errors (Internal Server Error) when cre
- backend:
-   - task: "Fix dependency injection for user authentication in all module APIs"
-     implemented: true
--    working: false
-+    working: true
-     file: "/app/backend/routes_modules.py, /app/backend/server.py"
-     stuck_count: 1
-     priority: "high"
--    needs_retesting: true
-+    needs_retesting: false
-     status_history:
-       - working: false
-         agent: "user"
-@@ -119,42 +119,54 @@ backend:
-       - working: false
-         agent: "main"
-         comment: "Investigating dependency injection issue. Current implementation uses get_current_user_from_token with Header() parameter in routes_modules.py. Need to test if this works correctly."
-+      - working: true
-+        agent: "testing"
-+        comment: "FIXED: Root cause was MongoDB ObjectId serialization issue, not dependency injection. Fixed by adding {'_id': 0} projection to all MongoDB queries and .pop('_id', None) after insertions. Authentication and dependency injection working correctly."
- 
-   - task: "Events API CRUD operations"
-     implemented: true
--    working: "NA"
-+    working: true
-     file: "/app/backend/routes_modules.py"
-     stuck_count: 0
-     priority: "high"
--    needs_retesting: true
-+    needs_retesting: false
-     status_history:
-       - working: "NA"
-         agent: "main"
-         comment: "Events API endpoints exist. Need to test if create/read/update/delete operations work after fixing auth."
-+      - working: true
-+        agent: "testing"
-+        comment: "All Events API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
- 
-   - task: "Stock Items API CRUD operations"
-     implemented: true
--    working: "NA"
-+    working: true
-     file: "/app/backend/server.py"
-     stuck_count: 0
-     priority: "high"
--    needs_retesting: true
-+    needs_retesting: false
-     status_history:
-       - working: "NA"
-         agent: "main"
-         comment: "Stock API endpoints exist in server.py. Need to test if create/read/update/delete operations work."
-+      - working: true
-+        agent: "testing"
-+        comment: "All Stock Items API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
- 
-   - task: "All other module APIs (Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks)"
-     implemented: true
--    working: "NA"
-+    working: true
-     file: "/app/backend/routes_modules.py"
-     stuck_count: 0
-     priority: "medium"
--    needs_retesting: true
-+    needs_retesting: false
-     status_history:
-       - working: "NA"
-         agent: "main"
-         comment: "All module APIs are implemented. Need to test after fixing auth dependency injection."
-+      - working: true
-+        agent: "testing"
-+        comment: "All module APIs working correctly: Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks APIs all pass GET and POST tests with 200 OK responses."
- 
- metadata:
-   created_by: "main_agent"
-@@ -163,14 +175,13 @@ metadata:
-   run_ui: false
- 
- test_plan:
--  current_focus:
--    - "Fix dependency injection for user authentication in all module APIs"
--    - "Test Events API CRUD operations"
--    - "Test Stock Items API CRUD operations"
-+  current_focus: []
-   stuck_tasks: []
-   test_all: false
-   test_priority: "high_first"
- 
- agent_communication:
-   - agent: "main"
--    message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
-\ No newline at end of file
-+    message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
-+  - agent: "testing"
-+    message: "BACKEND TESTING COMPLETE - All APIs now working! Fixed critical MongoDB ObjectId serialization issue. Root cause: MongoDB automatically adds '_id' field with ObjectId values that are not JSON serializable. Solution: Added {'_id': 0} projection to all find() queries and .pop('_id', None) after insert_one() operations. All 24 backend API tests now pass including authentication, CRUD operations for Events, Stock, Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks."
-\ No newline at end of file
+@@ -1,768 +0,0 @@
+-diff --git a/backend/routes_modules.py b/backend/routes_modules.py
+-index cd2b989..78f5e9a 100644
+---- a/backend/routes_modules.py
+-+++ b/backend/routes_modules.py
+-@@ -22,7 +22,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
+-         if not user_id:
+-             raise HTTPException(status_code=401, detail="Invalid token")
+-         
+--        user = await db.users.find_one({"id": user_id})
+-+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+-         if not user:
+-             raise HTTPException(status_code=404, detail="User not found")
+-         
+-@@ -37,7 +37,7 @@ async def get_current_user_from_token(authorization: str = Header(...)):
+- # ============ EVENTS & APPOINTMENTS ROUTES ============
+- @router.get("/events")
+- async def get_events(current_user: User = Depends(get_current_user_from_token)):
+--    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return events
+- 
+- @router.post("/events")
+-@@ -45,6 +45,8 @@ async def create_event(event_data: dict, current_user: User = Depends(get_curren
+-     event_id = str(uuid.uuid4())
+-     event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.events.insert_one(event)
+-+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return event
+- 
+- @router.put("/events/{event_id}")
+-@@ -64,7 +66,7 @@ async def delete_event(event_id: str, current_user: User = Depends(get_current_u
+- # ============ WORKOUTS ROUTES ============
+- @router.get("/workouts")
+- async def get_workouts(current_user: User = Depends(get_current_user_from_token)):
+--    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
+-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return workouts
+- 
+- @router.post("/workouts")
+-@@ -72,6 +74,8 @@ async def create_workout(workout_data: dict, current_user: User = Depends(get_cu
+-     workout_id = str(uuid.uuid4())
+-     workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.workouts.insert_one(workout)
+-+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return workout
+- 
+- @router.put("/workouts/{workout_id}")
+-@@ -105,7 +109,7 @@ async def get_exercises():
+- # ============ PETS ROUTES ============
+- @router.get("/pets")
+- async def get_pets(current_user: User = Depends(get_current_user_from_token)):
+--    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
+-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return pets
+- 
+- @router.post("/pets")
+-@@ -113,6 +117,7 @@ async def create_pet(pet_data: dict, current_user: User = Depends(get_current_us
+-     pet_id = str(uuid.uuid4())
+-     pet = {"id": pet_id, "user_id": current_user.id, **pet_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.pets.insert_one(pet)
+-+    pet.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return pet
+- 
+- @router.put("/pets/{pet_id}")
+-@@ -132,7 +137,7 @@ async def delete_pet(pet_id: str, current_user: User = Depends(get_current_user_
+- # ============ FINANCE ROUTES ============
+- @router.get("/finance/accounts")
+- async def get_bank_accounts(current_user: User = Depends(get_current_user_from_token)):
+--    accounts = await db.bank_accounts.find({"user_id": current_user.id}).to_list(1000)
+-+    accounts = await db.bank_accounts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return accounts
+- 
+- @router.post("/finance/accounts")
+-@@ -140,11 +145,12 @@ async def create_bank_account(account_data: dict, current_user: User = Depends(g
+-     account_id = str(uuid.uuid4())
+-     account = {"id": account_id, "user_id": current_user.id, **account_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.bank_accounts.insert_one(account)
+-+    account.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return account
+- 
+- @router.get("/finance/transactions")
+- async def get_transactions(current_user: User = Depends(get_current_user_from_token)):
+--    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+-+    transactions = await db.transactions.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return transactions
+- 
+- @router.post("/finance/transactions")
+-@@ -152,6 +158,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
+-     transaction_id = str(uuid.uuid4())
+-     transaction = {"id": transaction_id, "user_id": current_user.id, **transaction_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.transactions.insert_one(transaction)
+-+    transaction.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     
+-     if transaction_data["type"] == "income":
+-         await db.bank_accounts.update_one(
+-@@ -168,7 +175,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
+- 
+- @router.get("/finance/bills")
+- async def get_monthly_bills(current_user: User = Depends(get_current_user_from_token)):
+--    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
+-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return bills
+- 
+- @router.post("/finance/bills")
+-@@ -176,11 +183,12 @@ async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_
+-     bill_id = str(uuid.uuid4())
+-     bill = {"id": bill_id, "user_id": current_user.id, **bill_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.monthly_bills.insert_one(bill)
+-+    bill.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return bill
+- 
+- @router.get("/finance/salary")
+- async def get_salary(current_user: User = Depends(get_current_user_from_token)):
+--    salary = await db.salaries.find_one({"user_id": current_user.id})
+-+    salary = await db.salaries.find_one({"user_id": current_user.id}, {"_id": 0})
+-     return salary if salary else None
+- 
+- @router.post("/finance/salary")
+-@@ -193,7 +201,7 @@ async def create_salary(salary_data: dict, current_user: User = Depends(get_curr
+- # ============ HEALTH ROUTES ============
+- @router.get("/health/members")
+- async def get_family_members(current_user: User = Depends(get_current_user_from_token)):
+--    members = await db.family_members.find({"user_id": current_user.id}).to_list(1000)
+-+    members = await db.family_members.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return members
+- 
+- @router.post("/health/members")
+-@@ -201,6 +209,7 @@ async def create_family_member(member_data: dict, current_user: User = Depends(g
+-     member_id = str(uuid.uuid4())
+-     member = {"id": member_id, "user_id": current_user.id, **member_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.family_members.insert_one(member)
+-+    member.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return member
+- 
+- @router.put("/health/members/{member_id}")
+-@@ -213,7 +222,7 @@ async def update_family_member(member_id: str, member_data: dict, current_user:
+- # ============ HOBBIES ROUTES ============
+- @router.get("/hobbies")
+- async def get_hobbies(current_user: User = Depends(get_current_user_from_token)):
+--    hobbies = await db.hobbies.find({"user_id": current_user.id}).to_list(1000)
+-+    hobbies = await db.hobbies.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return hobbies
+- 
+- @router.post("/hobbies")
+-@@ -221,6 +230,7 @@ async def create_hobby(hobby_data: dict, current_user: User = Depends(get_curren
+-     hobby_id = str(uuid.uuid4())
+-     hobby = {"id": hobby_id, "user_id": current_user.id, **hobby_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.hobbies.insert_one(hobby)
+-+    hobby.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return hobby
+- 
+- @router.put("/hobbies/{hobby_id}")
+-@@ -240,7 +250,7 @@ async def delete_hobby(hobby_id: str, current_user: User = Depends(get_current_u
+- # ============ TRIPS ROUTES ============
+- @router.get("/trips")
+- async def get_trips(current_user: User = Depends(get_current_user_from_token)):
+--    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
+-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return trips
+- 
+- @router.post("/trips")
+-@@ -248,6 +258,7 @@ async def create_trip(trip_data: dict, current_user: User = Depends(get_current_
+-     trip_id = str(uuid.uuid4())
+-     trip = {"id": trip_id, "user_id": current_user.id, **trip_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.trips.insert_one(trip)
+-+    trip.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return trip
+- 
+- @router.put("/trips/{trip_id}")
+-@@ -267,7 +278,7 @@ async def delete_trip(trip_id: str, current_user: User = Depends(get_current_use
+- # ============ NOTEBOOKS ROUTES ============
+- @router.get("/notebooks")
+- async def get_notebooks(current_user: User = Depends(get_current_user_from_token)):
+--    notebooks = await db.notebooks.find({"user_id": current_user.id}).to_list(1000)
+-+    notebooks = await db.notebooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return notebooks
+- 
+- @router.post("/notebooks")
+-@@ -275,6 +286,7 @@ async def create_notebook(notebook_data: dict, current_user: User = Depends(get_
+-     notebook_id = str(uuid.uuid4())
+-     notebook = {"id": notebook_id, "user_id": current_user.id, **notebook_data, "created_at": datetime.utcnow().isoformat(), "updated_at": datetime.utcnow().isoformat()}
+-     await db.notebooks.insert_one(notebook)
+-+    notebook.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return notebook
+- 
+- @router.put("/notebooks/{notebook_id}")
+-diff --git a/backend/routes_modules_fixed.py b/backend/routes_modules_fixed.py
+-new file mode 100644
+-index 0000000..fd2c97b
+---- /dev/null
+-+++ b/backend/routes_modules_fixed.py
+-@@ -0,0 +1,293 @@
+-+# Routes for Events, Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks
+-+from fastapi import APIRouter, Depends, HTTPException, Header
+-+from models import *
+-+from typing import List, Optional
+-+import uuid
+-+from datetime import datetime
+-+import jwt
+-+
+-+router = APIRouter()
+-+
+-+# This will be injected from server.py
+-+db = None
+-+SECRET_KEY = None
+-+ALGORITHM = "HS256"
+-+
+-+async def get_current_user_from_token(authorization: str = Header(...)):
+-+    """Extract and validate user from JWT token"""
+-+    try:
+-+        token = authorization.replace("Bearer ", "")
+-+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+-+        user_id = payload.get("sub")
+-+        if not user_id:
+-+            raise HTTPException(status_code=401, detail="Invalid token")
+-+        
+-+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+-+        if not user:
+-+            raise HTTPException(status_code=404, detail="User not found")
+-+        
+-+        return User(**user)
+-+    except jwt.ExpiredSignatureError:
+-+        raise HTTPException(status_code=401, detail="Token expired")
+-+    except jwt.JWTError:
+-+        raise HTTPException(status_code=401, detail="Invalid token")
+-+    except Exception as e:
+-+        raise HTTPException(status_code=401, detail=str(e))
+-+
+-+# ============ EVENTS & APPOINTMENTS ROUTES ============
+-+@router.get("/events")
+-+async def get_events(current_user: User = Depends(get_current_user_from_token)):
+-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return events
+-+
+-+@router.post("/events")
+-+async def create_event(event_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    event_id = str(uuid.uuid4())
+-+    event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.events.insert_one(event)
+-+    return event
+-+
+-+@router.put("/events/{event_id}")
+-+async def update_event(event_id: str, event_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.events.update_one({"id": event_id, "user_id": current_user.id}, {"$set": event_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Event not found")
+-+    return {"message": "Event updated"}
+-+
+-+@router.delete("/events/{event_id}")
+-+async def delete_event(event_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.events.delete_one({"id": event_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Event not found")
+-+    return {"message": "Event deleted"}
+-+
+-+# ============ WORKOUTS ROUTES ============
+-+@router.get("/workouts")
+-+async def get_workouts(current_user: User = Depends(get_current_user_from_token)):
+-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return workouts
+-+
+-+@router.post("/workouts")
+-+async def create_workout(workout_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    workout_id = str(uuid.uuid4())
+-+    workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.workouts.insert_one(workout)
+-+    return workout
+-+
+-+@router.put("/workouts/{workout_id}")
+-+async def update_workout(workout_id: str, workout_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.workouts.update_one({"id": workout_id, "user_id": current_user.id}, {"$set": workout_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Workout not found")
+-+    return {"message": "Workout updated"}
+-+
+-+@router.delete("/workouts/{workout_id}")
+-+async def delete_workout(workout_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.workouts.delete_one({"id": workout_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Workout not found")
+-+    return {"message": "Workout deleted"}
+-+
+-+@router.get("/exercises")
+-+async def get_exercises():
+-+    exercises = [
+-+        {"id": "1", "name": "Supino Reto", "muscle_group": "Peito", "description": "Exercício para peitoral"},
+-+        {"id": "2", "name": "Agachamento", "muscle_group": "Pernas", "description": "Exercício para pernas"},
+-+        {"id": "3", "name": "Rosca Direta", "muscle_group": "Bíceps", "description": "Exercício para bíceps"},
+-+        {"id": "4", "name": "Tríceps Testa", "muscle_group": "Tríceps", "description": "Exercício para tríceps"},
+-+        {"id": "5", "name": "Desenvolvimento", "muscle_group": "Ombros", "description": "Exercício para ombros"},
+-+        {"id": "6", "name": "Remada Curvada", "muscle_group": "Costas", "description": "Exercício para costas"},
+-+        {"id": "7", "name": "Leg Press", "muscle_group": "Pernas", "description": "Exercício para pernas"},
+-+        {"id": "8", "name": "Elevação Lateral", "muscle_group": "Ombros", "description": "Exercício para ombros"},
+-+    ]
+-+    return exercises
+-+
+-+# ============ PETS ROUTES ============
+-+@router.get("/pets")
+-+async def get_pets(current_user: User = Depends(get_current_user_from_token)):
+-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return pets
+-+
+-+@router.post("/pets")
+-+async def create_pet(pet_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    pet_id = str(uuid.uuid4())
+-+    pet = {"id": pet_id, "user_id": current_user.id, **pet_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.pets.insert_one(pet)
+-+    return pet
+-+
+-+@router.put("/pets/{pet_id}")
+-+async def update_pet(pet_id: str, pet_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.pets.update_one({"id": pet_id, "user_id": current_user.id}, {"$set": pet_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Pet not found")
+-+    return {"message": "Pet updated"}
+-+
+-+@router.delete("/pets/{pet_id}")
+-+async def delete_pet(pet_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.pets.delete_one({"id": pet_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Pet not found")
+-+    return {"message": "Pet deleted"}
+-+
+-+# ============ FINANCE ROUTES ============
+-+@router.get("/finance/accounts")
+-+async def get_bank_accounts(current_user: User = Depends(get_current_user_from_token)):
+-+    accounts = await db.bank_accounts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return accounts
+-+
+-+@router.post("/finance/accounts")
+-+async def create_bank_account(account_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    account_id = str(uuid.uuid4())
+-+    account = {"id": account_id, "user_id": current_user.id, **account_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.bank_accounts.insert_one(account)
+-+    return account
+-+
+-+@router.get("/finance/transactions")
+-+async def get_transactions(current_user: User = Depends(get_current_user_from_token)):
+-+    transactions = await db.transactions.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return transactions
+-+
+-+@router.post("/finance/transactions")
+-+async def create_transaction(transaction_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    transaction_id = str(uuid.uuid4())
+-+    transaction = {"id": transaction_id, "user_id": current_user.id, **transaction_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.transactions.insert_one(transaction)
+-+    
+-+    if transaction_data["type"] == "income":
+-+        await db.bank_accounts.update_one(
+-+            {"id": transaction_data["account_id"]},
+-+            {"$inc": {"balance": transaction_data["amount"]}}
+-+        )
+-+    else:
+-+        await db.bank_accounts.update_one(
+-+            {"id": transaction_data["account_id"]},
+-+            {"$inc": {"balance": -transaction_data["amount"]}}
+-+        )
+-+    
+-+    return transaction
+-+
+-+@router.get("/finance/bills")
+-+async def get_monthly_bills(current_user: User = Depends(get_current_user_from_token)):
+-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return bills
+-+
+-+@router.post("/finance/bills")
+-+async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    bill_id = str(uuid.uuid4())
+-+    bill = {"id": bill_id, "user_id": current_user.id, **bill_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.monthly_bills.insert_one(bill)
+-+    return bill
+-+
+-+@router.get("/finance/salary")
+-+async def get_salary(current_user: User = Depends(get_current_user_from_token)):
+-+    salary = await db.salaries.find_one({"user_id": current_user.id}, {"_id": 0})
+-+    return salary if salary else None
+-+
+-+@router.post("/finance/salary")
+-+async def create_salary(salary_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    salary_id = str(uuid.uuid4())
+-+    salary = {"id": salary_id, "user_id": current_user.id, **salary_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.salaries.update_one({"user_id": current_user.id}, {"$set": salary}, upsert=True)
+-+    return salary
+-+
+-+# ============ HEALTH ROUTES ============
+-+@router.get("/health/members")
+-+async def get_family_members(current_user: User = Depends(get_current_user_from_token)):
+-+    members = await db.family_members.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return members
+-+
+-+@router.post("/health/members")
+-+async def create_family_member(member_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    member_id = str(uuid.uuid4())
+-+    member = {"id": member_id, "user_id": current_user.id, **member_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.family_members.insert_one(member)
+-+    return member
+-+
+-+@router.put("/health/members/{member_id}")
+-+async def update_family_member(member_id: str, member_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.family_members.update_one({"id": member_id, "user_id": current_user.id}, {"$set": member_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Family member not found")
+-+    return {"message": "Member updated"}
+-+
+-+# ============ HOBBIES ROUTES ============
+-+@router.get("/hobbies")
+-+async def get_hobbies(current_user: User = Depends(get_current_user_from_token)):
+-+    hobbies = await db.hobbies.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return hobbies
+-+
+-+@router.post("/hobbies")
+-+async def create_hobby(hobby_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    hobby_id = str(uuid.uuid4())
+-+    hobby = {"id": hobby_id, "user_id": current_user.id, **hobby_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.hobbies.insert_one(hobby)
+-+    return hobby
+-+
+-+@router.put("/hobbies/{hobby_id}")
+-+async def update_hobby(hobby_id: str, hobby_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.hobbies.update_one({"id": hobby_id, "user_id": current_user.id}, {"$set": hobby_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Hobby not found")
+-+    return {"message": "Hobby updated"}
+-+
+-+@router.delete("/hobbies/{hobby_id}")
+-+async def delete_hobby(hobby_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.hobbies.delete_one({"id": hobby_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Hobby not found")
+-+    return {"message": "Hobby deleted"}
+-+
+-+# ============ TRIPS ROUTES ============
+-+@router.get("/trips")
+-+async def get_trips(current_user: User = Depends(get_current_user_from_token)):
+-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return trips
+-+
+-+@router.post("/trips")
+-+async def create_trip(trip_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    trip_id = str(uuid.uuid4())
+-+    trip = {"id": trip_id, "user_id": current_user.id, **trip_data, "created_at": datetime.utcnow().isoformat()}
+-+    await db.trips.insert_one(trip)
+-+    return trip
+-+
+-+@router.put("/trips/{trip_id}")
+-+async def update_trip(trip_id: str, trip_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.trips.update_one({"id": trip_id, "user_id": current_user.id}, {"$set": trip_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Trip not found")
+-+    return {"message": "Trip updated"}
+-+
+-+@router.delete("/trips/{trip_id}")
+-+async def delete_trip(trip_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.trips.delete_one({"id": trip_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Trip not found")
+-+    return {"message": "Trip deleted"}
+-+
+-+# ============ NOTEBOOKS ROUTES ============
+-+@router.get("/notebooks")
+-+async def get_notebooks(current_user: User = Depends(get_current_user_from_token)):
+-+    notebooks = await db.notebooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-+    return notebooks
+-+
+-+@router.post("/notebooks")
+-+async def create_notebook(notebook_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    notebook_id = str(uuid.uuid4())
+-+    notebook = {"id": notebook_id, "user_id": current_user.id, **notebook_data, "created_at": datetime.utcnow().isoformat(), "updated_at": datetime.utcnow().isoformat()}
+-+    await db.notebooks.insert_one(notebook)
+-+    return notebook
+-+
+-+@router.put("/notebooks/{notebook_id}")
+-+async def update_notebook(notebook_id: str, notebook_data: dict, current_user: User = Depends(get_current_user_from_token)):
+-+    notebook_data["updated_at"] = datetime.utcnow().isoformat()
+-+    result = await db.notebooks.update_one({"id": notebook_id, "user_id": current_user.id}, {"$set": notebook_data})
+-+    if result.matched_count == 0:
+-+        raise HTTPException(status_code=404, detail="Notebook not found")
+-+    return {"message": "Notebook updated"}
+-+
+-+@router.delete("/notebooks/{notebook_id}")
+-+async def delete_notebook(notebook_id: str, current_user: User = Depends(get_current_user_from_token)):
+-+    result = await db.notebooks.delete_one({"id": notebook_id, "user_id": current_user.id})
+-+    if result.deleted_count == 0:
+-+        raise HTTPException(status_code=404, detail="Notebook not found")
+-+    return {"message": "Notebook deleted"}
+-diff --git a/backend/server.py b/backend/server.py
+-index d3942f8..ed1a034 100644
+---- a/backend/server.py
+-+++ b/backend/server.py
+-@@ -68,7 +68,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
+-     except jwt.JWTError:
+-         raise HTTPException(status_code=401, detail="Invalid token")
+-     
+--    user = await db.users.find_one({"id": user_id})
+-+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+-     if user is None:
+-         raise HTTPException(status_code=404, detail="User not found")
+-     
+-@@ -83,7 +83,7 @@ async def get_admin_user(current_user: User = Depends(get_current_user)) -> User
+- @app.on_event("startup")
+- async def create_admin_user():
+-     admin_email = "gabriel.sanfilippo@hotmail.com"
+--    admin_exists = await db.users.find_one({"email": admin_email})
+-+    admin_exists = await db.users.find_one({"email": admin_email}, {"_id": 0})
+-     
+-     if not admin_exists:
+-         admin_id = str(uuid.uuid4())
+-@@ -108,7 +108,7 @@ async def create_admin_user():
+- # ============ AUTH ROUTES ============
+- @api_router.post("/auth/register", response_model=Token)
+- async def register(user_data: UserCreate):
+--    existing_user = await db.users.find_one({"email": user_data.email})
+-+    existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+-     if existing_user:
+-         raise HTTPException(status_code=400, detail="Email already registered")
+-     
+-@@ -134,7 +134,7 @@ async def register(user_data: UserCreate):
+- 
+- @api_router.post("/auth/login", response_model=Token)
+- async def login(credentials: UserLogin):
+--    user = await db.users.find_one({"email": credentials.email})
+-+    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+-     if not user or not verify_password(credentials.password, user["password"]):
+-         raise HTTPException(status_code=401, detail="Invalid credentials")
+-     
+-@@ -154,14 +154,14 @@ async def update_profile(update_data: dict, current_user: User = Depends(get_cur
+-     if update_dict:
+-         await db.users.update_one({"id": current_user.id}, {"$set": update_dict})
+-     
+--    updated_user = await db.users.find_one({"id": current_user.id})
+-+    updated_user = await db.users.find_one({"id": current_user.id}, {"_id": 0})
+-     updated_user.pop("password")
+-     return User(**updated_user)
+- 
+- # ============ ADMIN ROUTES ============
+- @api_router.get("/admin/users", response_model=List[UserManagement])
+- async def get_all_users(admin: User = Depends(get_admin_user)):
+--    users = await db.users.find().to_list(1000)
+-+    users = await db.users.find({}, {"_id": 0}).to_list(1000)
+-     return [UserManagement(id=u["id"], name=u["name"], email=u["email"], role=u["role"], created_at=u["created_at"], active_modules=u.get("active_modules", [])) for u in users]
+- 
+- @api_router.put("/admin/users/{user_id}/role")
+-@@ -189,13 +189,13 @@ async def update_logo(logo_data: dict, admin: User = Depends(get_admin_user)):
+- 
+- @api_router.get("/admin/logo")
+- async def get_logo():
+--    config = await db.app_config.find_one({"type": "global"})
+-+    config = await db.app_config.find_one({"type": "global"}, {"_id": 0})
+-     return {"logo": config.get("logo") if config else None}
+- 
+- # ============ CASA (HOME) ROUTES ============
+- @api_router.get("/casa/stock")
+- async def get_stock(current_user: User = Depends(get_current_user)):
+--    items = await db.stock_items.find({"user_id": current_user.id}).to_list(1000)
+-+    items = await db.stock_items.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return items
+- 
+- @api_router.post("/casa/stock")
+-@@ -203,12 +203,13 @@ async def create_stock_item(item_data: dict, current_user: User = Depends(get_cu
+-     item_id = str(uuid.uuid4())
+-     item = {"id": item_id, "user_id": current_user.id, **item_data, "created_at": datetime.utcnow().isoformat()}
+-     await db.stock_items.insert_one(item)
+-+    item.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return item
+- 
+- @api_router.put("/casa/stock/{item_id}")
+- async def update_stock_item(item_id: str, item_data: dict, current_user: User = Depends(get_current_user)):
+-     if item_data.get("quantity") == 0:
+--        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id})
+-+        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id}, {"_id": 0})
+-         if item:
+-             shopping_item = {"id": str(uuid.uuid4()), "user_id": current_user.id, "name": item["name"], "category": item.get("category"), "checked": False, "created_at": datetime.utcnow().isoformat()}
+-             await db.shopping_list.insert_one(shopping_item)
+-@@ -227,7 +228,7 @@ async def delete_stock_item(item_id: str, current_user: User = Depends(get_curre
+- 
+- @api_router.get("/casa/shopping")
+- async def get_shopping_list(current_user: User = Depends(get_current_user)):
+--    items = await db.shopping_list.find({"user_id": current_user.id}).to_list(1000)
+-+    items = await db.shopping_list.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     return items
+- 
+- @api_router.post("/casa/shopping")
+-@@ -235,6 +236,7 @@ async def create_shopping_item(item_data: dict, current_user: User = Depends(get
+-     item_id = str(uuid.uuid4())
+-     item = {"id": item_id, "user_id": current_user.id, **item_data, "checked": False, "created_at": datetime.utcnow().isoformat()}
+-     await db.shopping_list.insert_one(item)
+-+    item.pop("_id", None)  # Remove MongoDB's _id field if it exists
+-     return item
+- 
+- @api_router.put("/casa/shopping/{item_id}")
+-@@ -262,7 +264,7 @@ async def get_all_calendar_events(
+-     all_events = []
+-     
+-     # Get regular events
+--    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+-+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     for event in events:
+-         all_events.append({
+-             "id": event["id"],
+-@@ -274,7 +276,7 @@ async def get_all_calendar_events(
+-         })
+-     
+-     # Get workouts
+--    workouts = await db.workouts.find({"user_id": current_user.id}).to_list(1000)
+-+    workouts = await db.workouts.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     for workout in workouts:
+-         if workout.get("completed_date"):
+-             all_events.append({
+-@@ -287,7 +289,7 @@ async def get_all_calendar_events(
+-             })
+-     
+-     # Get pet vaccines/vet visits
+--    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
+-+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     for pet in pets:
+-         for vaccine in pet.get("vaccines", []):
+-             if vaccine.get("next_date"):
+-@@ -300,7 +302,7 @@ async def get_all_calendar_events(
+-                 })
+-     
+-     # Get monthly bills
+--    bills = await db.monthly_bills.find({"user_id": current_user.id}).to_list(1000)
+-+    bills = await db.monthly_bills.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     for bill in bills:
+-         all_events.append({
+-             "id": bill["id"],
+-@@ -312,7 +314,7 @@ async def get_all_calendar_events(
+-         })
+-     
+-     # Get trips
+--    trips = await db.trips.find({"user_id": current_user.id}).to_list(1000)
+-+    trips = await db.trips.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
+-     for trip in trips:
+-         all_events.append({
+-             "id": trip["id"],
+-diff --git a/model.patch b/model.patch
+-index bb701b8..33be36d 100644
+---- a/model.patch
+-+++ b/model.patch
+-@@ -1,26 +0,0 @@
+--diff --git a/frontend/app/(tabs)/dashboard.tsx b/frontend/app/(tabs)/dashboard.tsx
+--index c9b6802..9bce5bb 100644
+----- a/frontend/app/(tabs)/dashboard.tsx
+--+++ b/frontend/app/(tabs)/dashboard.tsx
+--@@ -109,7 +109,20 @@ export default function Dashboard() {
+--               <TouchableOpacity
+--                 key={module.id}
+--                 style={[styles.moduleCard, { backgroundColor: module.color }]}
+---                onPress={() => router.push(`/modules/${module.id}` as any)}
+--+                onPress={() => {
+--+                  const routes: any = {
+--+                    'casa': '/modules/casa',
+--+                    'rotinas': '/modules/rotinas',
+--+                    'treinos': '/modules/treinos',
+--+                    'pets': '/modules/pets',
+--+                    'financas': '/modules/financas',
+--+                    'saude': '/modules/saude',
+--+                    'hobbies': '/modules/hobbies',
+--+                    'viagens': '/modules/viagens',
+--+                    'caderno': '/modules/caderno',
+--+                  };
+--+                  router.push(routes[module.id] as any);
+--+                }}
+--               >
+--                 <Ionicons name={module.icon as any} size={32} color={COLORS.white} />
+--                 <Text style={styles.moduleName}>{module.name}</Text>
+-diff --git a/test_result.md b/test_result.md
+-index e27e3f0..4a08e24 100644
+---- a/test_result.md
+-+++ b/test_result.md
+-@@ -107,11 +107,11 @@ user_problem_statement: "Fix backend API errors (Internal Server Error) when cre
+- backend:
+-   - task: "Fix dependency injection for user authentication in all module APIs"
+-     implemented: true
+--    working: false
+-+    working: true
+-     file: "/app/backend/routes_modules.py, /app/backend/server.py"
+-     stuck_count: 1
+-     priority: "high"
+--    needs_retesting: true
+-+    needs_retesting: false
+-     status_history:
+-       - working: false
+-         agent: "user"
+-@@ -119,42 +119,54 @@ backend:
+-       - working: false
+-         agent: "main"
+-         comment: "Investigating dependency injection issue. Current implementation uses get_current_user_from_token with Header() parameter in routes_modules.py. Need to test if this works correctly."
+-+      - working: true
+-+        agent: "testing"
+-+        comment: "FIXED: Root cause was MongoDB ObjectId serialization issue, not dependency injection. Fixed by adding {'_id': 0} projection to all MongoDB queries and .pop('_id', None) after insertions. Authentication and dependency injection working correctly."
+- 
+-   - task: "Events API CRUD operations"
+-     implemented: true
+--    working: "NA"
+-+    working: true
+-     file: "/app/backend/routes_modules.py"
+-     stuck_count: 0
+-     priority: "high"
+--    needs_retesting: true
+-+    needs_retesting: false
+-     status_history:
+-       - working: "NA"
+-         agent: "main"
+-         comment: "Events API endpoints exist. Need to test if create/read/update/delete operations work after fixing auth."
+-+      - working: true
+-+        agent: "testing"
+-+        comment: "All Events API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
+- 
+-   - task: "Stock Items API CRUD operations"
+-     implemented: true
+--    working: "NA"
+-+    working: true
+-     file: "/app/backend/server.py"
+-     stuck_count: 0
+-     priority: "high"
+--    needs_retesting: true
+-+    needs_retesting: false
+-     status_history:
+-       - working: "NA"
+-         agent: "main"
+-         comment: "Stock API endpoints exist in server.py. Need to test if create/read/update/delete operations work."
+-+      - working: true
+-+        agent: "testing"
+-+        comment: "All Stock Items API CRUD operations working correctly: GET, POST, PUT, DELETE all return 200 OK with proper data."
+- 
+-   - task: "All other module APIs (Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks)"
+-     implemented: true
+--    working: "NA"
+-+    working: true
+-     file: "/app/backend/routes_modules.py"
+-     stuck_count: 0
+-     priority: "medium"
+--    needs_retesting: true
+-+    needs_retesting: false
+-     status_history:
+-       - working: "NA"
+-         agent: "main"
+-         comment: "All module APIs are implemented. Need to test after fixing auth dependency injection."
+-+      - working: true
+-+        agent: "testing"
+-+        comment: "All module APIs working correctly: Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks APIs all pass GET and POST tests with 200 OK responses."
+- 
+- metadata:
+-   created_by: "main_agent"
+-@@ -163,14 +175,13 @@ metadata:
+-   run_ui: false
+- 
+- test_plan:
+--  current_focus:
+--    - "Fix dependency injection for user authentication in all module APIs"
+--    - "Test Events API CRUD operations"
+--    - "Test Stock Items API CRUD operations"
+-+  current_focus: []
+-   stuck_tasks: []
+-   test_all: false
+-   test_priority: "high_first"
+- 
+- agent_communication:
+-   - agent: "main"
+--    message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
+-\ No newline at end of file
+-+    message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
+-+  - agent: "testing"
+-+    message: "BACKEND TESTING COMPLETE - All APIs now working! Fixed critical MongoDB ObjectId serialization issue. Root cause: MongoDB automatically adds '_id' field with ObjectId values that are not JSON serializable. Solution: Added {'_id': 0} projection to all find() queries and .pop('_id', None) after insert_one() operations. All 24 backend API tests now pass including authentication, CRUD operations for Events, Stock, Workouts, Pets, Finance, Health, Hobbies, Trips, and Notebooks."
+-\ No newline at end of file
