@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
 import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
+import DatePickerInput from '../../../components/DatePickerInput';
 import api from '../../../utils/api';
 
 export default function AddEvent() {
@@ -12,25 +13,29 @@ export default function AddEvent() {
   const { user } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
+  const [date, setDate] = useState<Date | null>(null);
+  const [time, setTime] = useState<Date | null>(null);
   const [location, setLocation] = useState('');
   const [eventType, setEventType] = useState<'appointment' | 'birthday'>('appointment');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!title.trim() || !date.trim()) {
+    if (!title.trim() || !date) {
       Alert.alert('Erro', 'Preencha título e data');
       return;
     }
 
     setLoading(true);
     try {
+      // Format date to ISO string
+      const dateStr = date.toISOString().split('T')[0];
+      const timeStr = time ? `${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}` : undefined;
+
       await api.post('/events', {
         title: title.trim(),
         description: description.trim() || undefined,
-        date: date.trim(),
-        time: time.trim() || undefined,
+        date: dateStr,
+        time: timeStr,
         location: location.trim() || undefined,
         event_type: eventType,
         reminders: [],
