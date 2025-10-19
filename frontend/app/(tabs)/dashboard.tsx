@@ -19,15 +19,21 @@ export default function Dashboard() {
 
   const loadDashboardData = async () => {
     try {
-      // Load quick stats from different modules
-      // This is a placeholder - you can fetch real data
+      const response = await api.get('/calendar/events');
+      const events = response.data.events || [];
+      
       setStats({
-        upcomingEvents: 5,
-        pendingTasks: 12,
+        upcomingEvents: events.length,
+        pendingTasks: 0,
         activeModules: user?.active_modules?.length || 0,
       });
     } catch (error) {
       console.error('Error loading dashboard:', error);
+      setStats({
+        upcomingEvents: 0,
+        pendingTasks: 0,
+        activeModules: user?.active_modules?.length || 0,
+      });
     }
   };
 
