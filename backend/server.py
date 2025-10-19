@@ -262,7 +262,7 @@ async def get_all_calendar_events(
     all_events = []
     
     # Get regular events
-    events = await db.events.find({"user_id": current_user.id}).to_list(1000)
+    events = await db.events.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     for event in events:
         all_events.append({
             "id": event["id"],
