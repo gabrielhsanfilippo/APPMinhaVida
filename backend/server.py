@@ -189,7 +189,7 @@ async def update_logo(logo_data: dict, admin: User = Depends(get_admin_user)):
 
 @api_router.get("/admin/logo")
 async def get_logo():
-    config = await db.app_config.find_one({"type": "global"})
+    config = await db.app_config.find_one({"type": "global"}, {"_id": 0})
     return {"logo": config.get("logo") if config else None}
 
 # ============ CASA (HOME) ROUTES ============
