@@ -101,3 +101,76 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Fix backend API errors (Internal Server Error) when creating records in any module. The error is a TypeError related to get_current_user_dep dependency injection."
+
+backend:
+  - task: "Fix dependency injection for user authentication in all module APIs"
+    implemented: true
+    working: false
+    file: "/app/backend/routes_modules.py, /app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "User reported Internal Server Error when trying to create records. Backend APIs throwing TypeError with get_current_user_dep."
+      - working: false
+        agent: "main"
+        comment: "Investigating dependency injection issue. Current implementation uses get_current_user_from_token with Header() parameter in routes_modules.py. Need to test if this works correctly."
+
+  - task: "Events API CRUD operations"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes_modules.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Events API endpoints exist. Need to test if create/read/update/delete operations work after fixing auth."
+
+  - task: "Stock Items API CRUD operations"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Stock API endpoints exist in server.py. Need to test if create/read/update/delete operations work."
+
+  - task: "All other module APIs (Workouts, Pets, Finance, Health, Hobbies, Trips, Notebooks)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/routes_modules.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "All module APIs are implemented. Need to test after fixing auth dependency injection."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Fix dependency injection for user authentication in all module APIs"
+    - "Test Events API CRUD operations"
+    - "Test Stock Items API CRUD operations"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Starting Phase 1 - fixing backend API errors. Current implementation uses get_current_user_from_token function with Header() parameter in routes_modules.py. Will test all module APIs to verify authentication and CRUD operations work correctly. Focus on: 1) Events API, 2) Stock Items API, 3) Other module APIs."
