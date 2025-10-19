@@ -175,10 +175,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Fix dependency injection for user authentication in all module APIs"
-    - "Test Events API CRUD operations"
-    - "Test Stock Items API CRUD operations"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
