@@ -9,6 +9,8 @@ import api from '../../../utils/api';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+const STOCK_COLOR = '#A8D5E2'; // Azul pastel
+
 export default function Stock() {
   const router = useRouter();
   const { user } = useAuth();
@@ -57,25 +59,27 @@ export default function Stock() {
     if (!selectedItem) return;
 
     try {
-      // Atualizar quantidade para zero
-      await api.put(`/casa/stock/${selectedItem.id}`, { quantity: 0 });
-      
-      // Se usuário quiser, adicionar à lista de compras
       if (addToShopping) {
+        // Adicionar à lista de compras com quantidade 1
         await api.post('/casa/shopping', {
           name: selectedItem.name,
           category: selectedItem.category,
+          quantity: 1,
           checked: false,
         });
-        Alert.alert('Sucesso', 'Item zerado e adicionado à lista de compras');
+        // Deletar do estoque
+        await api.delete(`/casa/stock/${selectedItem.id}`);
+        Alert.alert('Sucesso', 'Item removido do estoque e adicionado à lista de compras');
       } else {
-        Alert.alert('Sucesso', 'Quantidade atualizada para zero');
+        // Apenas deletar do estoque
+        await api.delete(`/casa/stock/${selectedItem.id}`);
+        Alert.alert('Sucesso', 'Item removido do estoque');
       }
 
       await loadItems();
     } catch (error) {
       console.error('Error handling zero quantity:', error);
-      Alert.alert('Erro', 'Não foi possível atualizar o item');
+      Alert.alert('Erro', 'Não foi possível processar a ação');
     } finally {
       setShowZeroModal(false);
       setSelectedItem(null);
@@ -119,7 +123,7 @@ export default function Stock() {
 
   return (
     <View style={styles.container}>
-      <ModuleHeader title="Estoque de Casa" color="#FF6B6B" />
+      <ModuleHeader title="Estoque de Casa" color={STOCK_COLOR} />
 
       <ScrollView
         style={styles.content}
@@ -202,7 +206,7 @@ export default function Stock() {
             <Ionicons name="alert-circle" size={48} color={COLORS.warning} style={styles.modalIcon} />
             <Text style={styles.modalTitle}>Estoque Zerado</Text>
             <Text style={styles.modalText}>
-              O item "{selectedItem?.name}" chegou a zero.{"\n"}
+              O item "{selectedItem?.name}" chegou a zero e será removido do estoque.{"\n\n"}
               Deseja adicionar à lista de compras?
             </Text>
             <View style={styles.modalButtons}>
@@ -210,7 +214,7 @@ export default function Stock() {
                 style={[styles.button, styles.cancelButton]}
                 onPress={() => handleZeroQuantity(false)}
               >
-                <Text style={styles.cancelButtonText}>Não, só zerar</Text>
+                <Text style={styles.cancelButtonText}>Não, só remover</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.button, styles.confirmButton, { backgroundColor: user?.accent_color || COLORS.primary }]}
@@ -257,7 +261,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.md,
     borderLeftWidth: 4,
-    borderLeftColor: '#FF6B6B',
+    borderLeftColor: STOCK_COLOR,
   },
   expiredCard: {
     borderLeftColor: COLORS.danger,
@@ -306,7 +310,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   quantityButton: {
-    backgroundColor: '#FF6B6B',
+    backgroundColor: STOCK_COLOR,
     width: 40,
     height: 40,
     borderRadius: 20,

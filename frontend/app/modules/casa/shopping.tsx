@@ -7,6 +7,8 @@ import { useAuth } from '../../../contexts/AuthContext';
 import ModuleHeader from '../../../components/ModuleHeader';
 import api from '../../../utils/api';
 
+const SHOPPING_COLOR = '#B4E7B7'; // Verde pastel
+
 export default function Shopping() {
   const router = useRouter();
   const { user } = useAuth();
@@ -14,9 +16,12 @@ export default function Shopping() {
   const [refreshing, setRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showMoveToStockModal, setShowMoveToStockModal] = useState(false);
+  const [showEditQuantityModal, setShowEditQuantityModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [newItemName, setNewItemName] = useState('');
+  const [newItemQuantity, setNewItemQuantity] = useState('1');
   const [stockQuantity, setStockQuantity] = useState('1');
+  const [editQuantity, setEditQuantity] = useState('1');
 
   useEffect(() => {
     loadItems();
@@ -41,6 +46,7 @@ export default function Shopping() {
     // Se está marcando como comprado, perguntar se quer adicionar ao estoque
     if (!currentStatus) {
       setSelectedItem(item);
+      setStockQuantity(item.quantity?.toString() || '1');
       setShowMoveToStockModal(true);
     } else {
       // Se está desmarcando, apenas atualizar
@@ -98,6 +104,27 @@ export default function Shopping() {
     }
   };
 
+  const openEditQuantity = (item: any) => {
+    setSelectedItem(item);
+    setEditQuantity(item.quantity?.toString() || '1');
+    setShowEditQuantityModal(true);
+  };
+
+  const updateQuantity = async () => {
+    if (!selectedItem) return;
+
+    try {
+      const quantity = parseInt(editQuantity) || 1;
+      await api.put(`/casa/shopping/${selectedItem.id}`, { quantity });
+      await loadItems();
+      setShowEditQuantityModal(false);
+      setSelectedItem(null);
+    } catch (error) {
+      console.error('Error updating quantity:', error);
+      Alert.alert('Erro', 'Não foi possível atualizar a quantidade');
+    }
+  };
+
   const deleteItem = async (itemId: string) => {
     Alert.alert('Confirmar', 'Deseja realmente excluir este item?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -125,11 +152,14 @@ export default function Shopping() {
     }
 
     try {
+      const quantity = parseInt(newItemQuantity) || 1;
       await api.post('/casa/shopping', {
         name: newItemName.trim(),
+        quantity,
         checked: false,
       });
       setNewItemName('');
+      setNewItemQuantity('1');
       setShowAddModal(false);
       await loadItems();
     } catch (error) {
@@ -143,7 +173,7 @@ export default function Shopping() {
 
   return (
     <View style={styles.container}>
-      <ModuleHeader title="Lista de Compras" color="#FF8E8E" />
+      <ModuleHeader title="Lista de Compras" color={SHOPPING_COLOR} />
 
       <ScrollView
         style={styles.content}
@@ -168,7 +198,16 @@ export default function Shopping() {
                     >
                       <View style={styles.checkboxUnchecked} />
                     </TouchableOpacity>
-                    <Text style={styles.itemName}>{item.name}</Text>
+                    <View style={styles.itemInfo}>
+                      <Text style={styles.itemName}>{item.name}</Text>
+                      <TouchableOpacity 
+                        style={styles.quantityBadge}
+                        onPress={() => openEditQuantity(item)}
+                      >
+                        <Text style={styles.quantityText}>Qtd: {item.quantity || 1}</Text>
+                        <Ionicons name="create-outline" size={14} color={COLORS.textSecondary} />
+                      </TouchableOpacity>
+                    </View>
                     <TouchableOpacity 
                       onPress={() => deleteItem(item.id)}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -193,7 +232,10 @@ export default function Shopping() {
                         <Ionicons name="checkmark" size={16} color={COLORS.white} />
                       </View>
                     </TouchableOpacity>
-                    <Text style={[styles.itemName, styles.checkedText]}>{item.name}</Text>
+                    <View style={styles.itemInfo}>
+                      <Text style={[styles.itemName, styles.checkedText]}>{item.name}</Text>
+                      <Text style={styles.quantityTextSmall}>Qtd: {item.quantity || 1}</Text>
+                    </View>
                     <TouchableOpacity 
                       onPress={() => deleteItem(item.id)}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -228,12 +270,24 @@ export default function Shopping() {
               placeholderTextColor={COLORS.textSecondary}
               autoFocus
             />
+            <View style={styles.quantityInputRow}>
+              <Text style={styles.quantityLabel}>Quantidade:</Text>
+              <TextInput
+                style={styles.quantityInputField}
+                value={newItemQuantity}
+                onChangeText={setNewItemQuantity}
+                keyboardType="numeric"
+                placeholder="1"
+                placeholderTextColor={COLORS.textSecondary}
+              />
+            </View>
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={[styles.button, styles.cancelButton]}
                 onPress={() => {
                   setShowAddModal(false);
                   setNewItemName('');
+                  setNewItemQuantity('1');
                 }}
               >
                 <Text style={styles.cancelButtonText}>Cancelar</Text>
@@ -243,6 +297,48 @@ export default function Shopping() {
                 onPress={addItem}
               >
                 <Text style={styles.addButtonText}>Adicionar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal para editar quantidade */}
+      <Modal visible={showEditQuantityModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContentCenter}>
+            <Ionicons name="create-outline" size={48} color={SHOPPING_COLOR} style={styles.modalIcon} />
+            <Text style={styles.modalTitle}>Editar Quantidade</Text>
+            <Text style={styles.modalText}>{selectedItem?.name}</Text>
+            
+            <View style={styles.quantityInput}>
+              <Text style={styles.quantityLabel}>Quantidade:</Text>
+              <TextInput
+                style={styles.quantityField}
+                value={editQuantity}
+                onChangeText={setEditQuantity}
+                keyboardType="numeric"
+                placeholder="1"
+                placeholderTextColor={COLORS.textSecondary}
+                autoFocus
+              />
+            </View>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={() => {
+                  setShowEditQuantityModal(false);
+                  setSelectedItem(null);
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.confirmButton, { backgroundColor: user?.accent_color || COLORS.primary }]}
+                onPress={updateQuantity}
+              >
+                <Text style={styles.confirmButtonText}>Salvar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -356,14 +452,38 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  itemName: {
+  itemInfo: {
     flex: 1,
+  },
+  itemName: {
     fontSize: FONT_SIZES.md,
     color: COLORS.text,
+    fontWeight: '500',
   },
   checkedText: {
     textDecorationLine: 'line-through',
     color: COLORS.textSecondary,
+  },
+  quantityBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 2,
+    backgroundColor: COLORS.background,
+    borderRadius: BORDER_RADIUS.sm,
+    alignSelf: 'flex-start',
+  },
+  quantityText: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    fontWeight: '600',
+  },
+  quantityTextSmall: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    marginTop: SPACING.xs,
   },
   fab: {
     position: 'absolute',
@@ -415,6 +535,12 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
     lineHeight: 22,
   },
+  quantityInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    marginBottom: SPACING.md,
+  },
   quantityInput: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -432,6 +558,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.md,
+    fontSize: FONT_SIZES.md,
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  quantityInputField: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
     fontSize: FONT_SIZES.md,
     color: COLORS.text,
     borderWidth: 1,
