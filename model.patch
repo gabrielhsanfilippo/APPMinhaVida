@@ -1,0 +1,26 @@
+diff --git a/frontend/app/(tabs)/dashboard.tsx b/frontend/app/(tabs)/dashboard.tsx
+index c9b6802..9bce5bb 100644
+--- a/frontend/app/(tabs)/dashboard.tsx
++++ b/frontend/app/(tabs)/dashboard.tsx
+@@ -109,7 +109,20 @@ export default function Dashboard() {
+               <TouchableOpacity
+                 key={module.id}
+                 style={[styles.moduleCard, { backgroundColor: module.color }]}
+-                onPress={() => router.push(`/modules/${module.id}` as any)}
++                onPress={() => {
++                  const routes: any = {
++                    'casa': '/modules/casa',
++                    'rotinas': '/modules/rotinas',
++                    'treinos': '/modules/treinos',
++                    'pets': '/modules/pets',
++                    'financas': '/modules/financas',
++                    'saude': '/modules/saude',
++                    'hobbies': '/modules/hobbies',
++                    'viagens': '/modules/viagens',
++                    'caderno': '/modules/caderno',
++                  };
++                  router.push(routes[module.id] as any);
++                }}
+               >
+                 <Ionicons name={module.icon as any} size={32} color={COLORS.white} />
+                 <Text style={styles.moduleName}>{module.name}</Text>
