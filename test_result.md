@@ -107,11 +107,11 @@ user_problem_statement: "Fix backend API errors (Internal Server Error) when cre
 backend:
   - task: "Fix dependency injection for user authentication in all module APIs"
     implemented: true
-    working: false
+    working: true
     file: "/app/backend/routes_modules.py, /app/backend/server.py"
     stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "user"
@@ -119,6 +119,9 @@ backend:
       - working: false
         agent: "main"
         comment: "Investigating dependency injection issue. Current implementation uses get_current_user_from_token with Header() parameter in routes_modules.py. Need to test if this works correctly."
+      - working: true
+        agent: "testing"
+        comment: "FIXED: Root cause was MongoDB ObjectId serialization issue, not dependency injection. Fixed by adding {'_id': 0} projection to all MongoDB queries and .pop('_id', None) after insertions. Authentication and dependency injection working correctly."
 
   - task: "Events API CRUD operations"
     implemented: true
