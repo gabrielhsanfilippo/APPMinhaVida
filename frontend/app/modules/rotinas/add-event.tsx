@@ -96,27 +96,20 @@ export default function AddEvent() {
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Data *</Text>
-            <TextInput
-              style={styles.input}
-              value={date}
-              onChangeText={setDate}
-              placeholder="AAAA-MM-DD (Ex: 2025-12-25)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Data"
+            value={date}
+            onChange={setDate}
+            mode="date"
+            required
+          />
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Hora</Text>
-            <TextInput
-              style={styles.input}
-              value={time}
-              onChangeText={setTime}
-              placeholder="HH:MM (Ex: 14:30)"
-              placeholderTextColor={COLORS.textSecondary}
-            />
-          </View>
+          <DatePickerInput
+            label="Hora"
+            value={time}
+            onChange={setTime}
+            mode="time"
+          />
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Local</Text>
