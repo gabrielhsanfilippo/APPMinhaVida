@@ -53,6 +53,18 @@ class Token(BaseModel):
     user: User
 
 # Casa (Home) Models
+class Category(BaseModel):
+    id: str
+    user_id: str
+    name: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class Room(BaseModel):
+    id: str
+    user_id: str
+    name: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 class StockItem(BaseModel):
     id: str
     user_id: str
@@ -60,6 +72,7 @@ class StockItem(BaseModel):
     quantity: int
     expiration_date: Optional[datetime] = None
     category: Optional[str] = None
+    room: Optional[str] = None
     barcode: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
