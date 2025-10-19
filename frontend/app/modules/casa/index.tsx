@@ -62,6 +62,9 @@ const styles = StyleSheet.create({
   backButton: {
     marginRight: SPACING.md,
   },
+  settingsButton: {
+    padding: SPACING.xs,
+  },
   title: {
     fontSize: FONT_SIZES.xxl,
     fontWeight: 'bold',
