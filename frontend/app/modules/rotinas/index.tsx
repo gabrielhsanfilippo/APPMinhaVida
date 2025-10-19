@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../../../utils/colors';
@@ -32,6 +32,31 @@ export default function RotinasIndex() {
     setRefreshing(true);
     await loadEvents();
     setRefreshing(false);
+  };
+
+  const handleEventPress = (eventId: string) => {
+    router.push(`/modules/rotinas/edit-event?id=${eventId}` as any);
+  };
+
+  const deleteEvent = async (eventId: string, event: any) => {
+    event.stopPropagation();
+    Alert.alert('Confirmar', 'Deseja realmente excluir este evento?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.delete(`/events/${eventId}`);
+            await loadEvents();
+            Alert.alert('Sucesso', 'Evento excluído com sucesso');
+          } catch (error) {
+            console.error('Error deleting event:', error);
+            Alert.alert('Erro', 'Não foi possível excluir o evento');
+          }
+        },
+      },
+    ]);
   };
 
   const upcomingEvents = events
