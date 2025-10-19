@@ -81,7 +81,7 @@ export default function CasaSettings() {
     }
 
     try {
-      await api.post('/casa/rooms', null, { params: { name: newRoomName.trim() } });
+      await api.post(`/casa/rooms?name=${encodeURIComponent(newRoomName.trim())}`);
       setNewRoomName('');
       setShowRoomModal(false);
       await loadData();
