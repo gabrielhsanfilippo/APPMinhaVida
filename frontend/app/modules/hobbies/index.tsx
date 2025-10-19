@@ -95,7 +95,7 @@ export default function HobbiesIndex() {
 
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: user?.accent_color || COLORS.primary }]}
-        onPress={() => alert('Adicionar hobby - Em desenvolvimento')}
+        onPress={() => router.push('/modules/hobbies/add-hobby' as any)}
       >
         <Ionicons name="add" size={32} color={COLORS.white} />
       </TouchableOpacity>
