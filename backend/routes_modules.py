@@ -73,6 +73,7 @@ async def create_workout(workout_data: dict, current_user: User = Depends(get_cu
     workout_id = str(uuid.uuid4())
     workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
     await db.workouts.insert_one(workout)
+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return workout
 
 @router.put("/workouts/{workout_id}")
