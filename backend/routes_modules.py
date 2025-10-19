@@ -46,6 +46,7 @@ async def create_event(event_data: dict, current_user: User = Depends(get_curren
     event = {"id": event_id, "user_id": current_user.id, **event_data, "created_at": datetime.utcnow().isoformat()}
     await db.events.insert_one(event)
     event.pop("_id", None)  # Remove MongoDB's _id field if it exists
+    event.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return event
 
 @router.put("/events/{event_id}")
@@ -73,6 +74,7 @@ async def create_workout(workout_data: dict, current_user: User = Depends(get_cu
     workout_id = str(uuid.uuid4())
     workout = {"id": workout_id, "user_id": current_user.id, **workout_data, "created_at": datetime.utcnow().isoformat()}
     await db.workouts.insert_one(workout)
+    workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
     workout.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return workout
 
@@ -115,6 +117,7 @@ async def create_pet(pet_data: dict, current_user: User = Depends(get_current_us
     pet_id = str(uuid.uuid4())
     pet = {"id": pet_id, "user_id": current_user.id, **pet_data, "created_at": datetime.utcnow().isoformat()}
     await db.pets.insert_one(pet)
+    pet.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return pet
 
 @router.put("/pets/{pet_id}")
@@ -142,6 +145,7 @@ async def create_bank_account(account_data: dict, current_user: User = Depends(g
     account_id = str(uuid.uuid4())
     account = {"id": account_id, "user_id": current_user.id, **account_data, "created_at": datetime.utcnow().isoformat()}
     await db.bank_accounts.insert_one(account)
+    account.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return account
 
 @router.get("/finance/transactions")
@@ -154,6 +158,7 @@ async def create_transaction(transaction_data: dict, current_user: User = Depend
     transaction_id = str(uuid.uuid4())
     transaction = {"id": transaction_id, "user_id": current_user.id, **transaction_data, "created_at": datetime.utcnow().isoformat()}
     await db.transactions.insert_one(transaction)
+    transaction.pop("_id", None)  # Remove MongoDB's _id field if it exists
     
     if transaction_data["type"] == "income":
         await db.bank_accounts.update_one(
@@ -178,6 +183,7 @@ async def create_monthly_bill(bill_data: dict, current_user: User = Depends(get_
     bill_id = str(uuid.uuid4())
     bill = {"id": bill_id, "user_id": current_user.id, **bill_data, "created_at": datetime.utcnow().isoformat()}
     await db.monthly_bills.insert_one(bill)
+    bill.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return bill
 
 @router.get("/finance/salary")
@@ -203,6 +209,7 @@ async def create_family_member(member_data: dict, current_user: User = Depends(g
     member_id = str(uuid.uuid4())
     member = {"id": member_id, "user_id": current_user.id, **member_data, "created_at": datetime.utcnow().isoformat()}
     await db.family_members.insert_one(member)
+    member.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return member
 
 @router.put("/health/members/{member_id}")
@@ -223,6 +230,7 @@ async def create_hobby(hobby_data: dict, current_user: User = Depends(get_curren
     hobby_id = str(uuid.uuid4())
     hobby = {"id": hobby_id, "user_id": current_user.id, **hobby_data, "created_at": datetime.utcnow().isoformat()}
     await db.hobbies.insert_one(hobby)
+    hobby.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return hobby
 
 @router.put("/hobbies/{hobby_id}")
@@ -250,6 +258,7 @@ async def create_trip(trip_data: dict, current_user: User = Depends(get_current_
     trip_id = str(uuid.uuid4())
     trip = {"id": trip_id, "user_id": current_user.id, **trip_data, "created_at": datetime.utcnow().isoformat()}
     await db.trips.insert_one(trip)
+    trip.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return trip
 
 @router.put("/trips/{trip_id}")
@@ -277,6 +286,7 @@ async def create_notebook(notebook_data: dict, current_user: User = Depends(get_
     notebook_id = str(uuid.uuid4())
     notebook = {"id": notebook_id, "user_id": current_user.id, **notebook_data, "created_at": datetime.utcnow().isoformat(), "updated_at": datetime.utcnow().isoformat()}
     await db.notebooks.insert_one(notebook)
+    notebook.pop("_id", None)  # Remove MongoDB's _id field if it exists
     return notebook
 
 @router.put("/notebooks/{notebook_id}")
