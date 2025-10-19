@@ -20,7 +20,7 @@ export default function CasaIndex() {
 
       <View style={styles.content}>
         <TouchableOpacity
-          style={[styles.card, { backgroundColor: '#FF6B6B' }]}
+          style={[styles.card, { backgroundColor: '#A8D5E2' }]}
           onPress={() => router.push('/modules/casa/stock' as any)}
         >
           <Ionicons name="cube" size={48} color={COLORS.white} />
@@ -29,7 +29,7 @@ export default function CasaIndex() {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.card, { backgroundColor: '#FF8E8E' }]}
+          style={[styles.card, { backgroundColor: '#B4E7B7' }]}
           onPress={() => router.push('/modules/casa/shopping' as any)}
         >
           <Ionicons name="cart" size={48} color={COLORS.white} />
