@@ -287,7 +287,7 @@ async def get_all_calendar_events(
             })
     
     # Get pet vaccines/vet visits
-    pets = await db.pets.find({"user_id": current_user.id}).to_list(1000)
+    pets = await db.pets.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
     for pet in pets:
         for vaccine in pet.get("vaccines", []):
             if vaccine.get("next_date"):
