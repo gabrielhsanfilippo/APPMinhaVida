@@ -23,6 +23,14 @@ export default function Stock() {
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [showBulkExpirationModal, setShowBulkExpirationModal] = useState(false);
   const [bulkExpirationDate, setBulkExpirationDate] = useState<Date | null>(null);
+  
+  // Filtros
+  const [categories, setCategories] = useState<any[]>([]);
+  const [rooms, setRooms] = useState<any[]>([]);
+  const [filterType, setFilterType] = useState<'all' | 'expired' | 'expiring' | 'category' | 'room'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [showFilterMenu, setShowFilterMenu] = useState(false);
 
   useEffect(() => {
     loadItems();
