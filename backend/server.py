@@ -208,7 +208,7 @@ async def create_stock_item(item_data: dict, current_user: User = Depends(get_cu
 @api_router.put("/casa/stock/{item_id}")
 async def update_stock_item(item_id: str, item_data: dict, current_user: User = Depends(get_current_user)):
     if item_data.get("quantity") == 0:
-        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id})
+        item = await db.stock_items.find_one({"id": item_id, "user_id": current_user.id}, {"_id": 0})
         if item:
             shopping_item = {"id": str(uuid.uuid4()), "user_id": current_user.id, "name": item["name"], "category": item.get("category"), "checked": False, "created_at": datetime.utcnow().isoformat()}
             await db.shopping_list.insert_one(shopping_item)
