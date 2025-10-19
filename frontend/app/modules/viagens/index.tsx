@@ -109,7 +109,7 @@ export default function ViagensIndex() {
 
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: user?.accent_color || COLORS.primary }]}
-        onPress={() => alert('Adicionar viagem - Em desenvolvimento')}
+        onPress={() => router.push('/modules/viagens/add-trip' as any)}
       >
         <Ionicons name="add" size={32} color={COLORS.white} />
       </TouchableOpacity>
