@@ -78,7 +78,7 @@ export default function FinancasIndex() {
 
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: user?.accent_color || COLORS.primary }]}
-        onPress={() => alert('Adicionar transação - Em desenvolvimento')}
+        onPress={() => router.push('/modules/financas/add-transaction' as any)}
       >
         <Ionicons name="add" size={32} color={COLORS.white} />
       </TouchableOpacity>
