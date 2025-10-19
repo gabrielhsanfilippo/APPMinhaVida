@@ -13,7 +13,10 @@ export default function Shopping() {
   const [items, setItems] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showMoveToStockModal, setShowMoveToStockModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
   const [newItemName, setNewItemName] = useState('');
+  const [stockQuantity, setStockQuantity] = useState('1');
 
   useEffect(() => {
     loadItems();
@@ -34,23 +37,85 @@ export default function Shopping() {
     setRefreshing(false);
   };
 
-  const toggleChecked = async (itemId: string, currentStatus: boolean) => {
+  const toggleChecked = async (item: any, currentStatus: boolean) => {
+    // Se está marcando como comprado, perguntar se quer adicionar ao estoque
+    if (!currentStatus) {
+      setSelectedItem(item);
+      setShowMoveToStockModal(true);
+    } else {
+      // Se está desmarcando, apenas atualizar
+      try {
+        await api.put(`/casa/shopping/${item.id}`, { checked: false });
+        await loadItems();
+      } catch (error) {
+        console.error('Error toggling item:', error);
+      }
+    }
+  };
+
+  const handleMoveToStock = async (moveToStock: boolean) => {
+    if (!selectedItem) return;
+
     try {
-      await api.put(`/casa/shopping/${itemId}`, { checked: !currentStatus });
+      // Marcar como comprado
+      await api.put(`/casa/shopping/${selectedItem.id}`, { checked: true });
+
+      // Se usuário quiser, adicionar ao estoque
+      if (moveToStock) {
+        const quantity = parseInt(stockQuantity) || 1;
+        
+        // Verificar se item já existe no estoque
+        const stockResponse = await api.get('/casa/stock');
+        const existingItem = stockResponse.data.find(
+          (item: any) => item.name.toLowerCase() === selectedItem.name.toLowerCase()
+        );
+
+        if (existingItem) {
+          // Se já existe, incrementar quantidade
+          await api.put(`/casa/stock/${existingItem.id}`, {
+            quantity: existingItem.quantity + quantity,
+          });
+          Alert.alert('Sucesso', `${quantity} unidade(s) adicionada(s) ao estoque`);
+        } else {
+          // Se não existe, criar novo
+          await api.post('/casa/stock', {
+            name: selectedItem.name,
+            quantity,
+            category: selectedItem.category,
+          });
+          Alert.alert('Sucesso', 'Item adicionado ao estoque');
+        }
+      }
+
       await loadItems();
     } catch (error) {
-      console.error('Error toggling item:', error);
+      console.error('Error handling purchase:', error);
+      Alert.alert('Erro', 'Não foi possível processar a compra');
+    } finally {
+      setShowMoveToStockModal(false);
+      setSelectedItem(null);
+      setStockQuantity('1');
     }
   };
 
   const deleteItem = async (itemId: string) => {
-    try {
-      await api.delete(`/casa/shopping/${itemId}`);
-      await loadItems();
-    } catch (error) {
-      console.error('Error deleting item:', error);
-      Alert.alert('Erro', 'Não foi possível excluir o item');
-    }
+    Alert.alert('Confirmar', 'Deseja realmente excluir este item?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.delete(`/casa/shopping/${itemId}`);
+            await loadItems();
+            Alert.alert('Sucesso', 'Item excluído com sucesso');
+          } catch (error) {
+            console.error('Error deleting item:', error);
+            Alert.alert('Erro', 'Não foi possível excluir o item');
+          }
+        },
+      },
+    ]);
   };
 
   const addItem = async () => {
@@ -99,12 +164,15 @@ export default function Shopping() {
                   <View key={item.id} style={styles.itemCard}>
                     <TouchableOpacity
                       style={styles.checkbox}
-                      onPress={() => toggleChecked(item.id, item.checked)}
+                      onPress={() => toggleChecked(item, item.checked)}
                     >
                       <View style={styles.checkboxUnchecked} />
                     </TouchableOpacity>
                     <Text style={styles.itemName}>{item.name}</Text>
-                    <TouchableOpacity onPress={() => deleteItem(item.id)}>
+                    <TouchableOpacity 
+                      onPress={() => deleteItem(item.id)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
                       <Ionicons name="trash-outline" size={20} color={COLORS.danger} />
                     </TouchableOpacity>
                   </View>
@@ -119,14 +187,17 @@ export default function Shopping() {
                   <View key={item.id} style={[styles.itemCard, styles.checkedCard]}>
                     <TouchableOpacity
                       style={styles.checkbox}
-                      onPress={() => toggleChecked(item.id, item.checked)}
+                      onPress={() => toggleChecked(item, item.checked)}
                     >
                       <View style={styles.checkboxChecked}>
                         <Ionicons name="checkmark" size={16} color={COLORS.white} />
                       </View>
                     </TouchableOpacity>
                     <Text style={[styles.itemName, styles.checkedText]}>{item.name}</Text>
-                    <TouchableOpacity onPress={() => deleteItem(item.id)}>
+                    <TouchableOpacity 
+                      onPress={() => deleteItem(item.id)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
                       <Ionicons name="trash-outline" size={20} color={COLORS.danger} />
                     </TouchableOpacity>
                   </View>
@@ -144,6 +215,7 @@ export default function Shopping() {
         <Ionicons name="add" size={32} color={COLORS.white} />
       </TouchableOpacity>
 
+      {/* Modal para adicionar item */}
       <Modal visible={showAddModal} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -171,6 +243,46 @@ export default function Shopping() {
                 onPress={addItem}
               >
                 <Text style={styles.addButtonText}>Adicionar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal para mover para estoque */}
+      <Modal visible={showMoveToStockModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContentCenter}>
+            <Ionicons name="checkmark-circle" size={48} color={COLORS.success} style={styles.modalIcon} />
+            <Text style={styles.modalTitle}>Item Comprado!</Text>
+            <Text style={styles.modalText}>
+              Deseja adicionar "{selectedItem?.name}" ao estoque?
+            </Text>
+            
+            <View style={styles.quantityInput}>
+              <Text style={styles.quantityLabel}>Quantidade:</Text>
+              <TextInput
+                style={styles.quantityField}
+                value={stockQuantity}
+                onChangeText={setStockQuantity}
+                keyboardType="numeric"
+                placeholder="1"
+                placeholderTextColor={COLORS.textSecondary}
+              />
+            </View>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={() => handleMoveToStock(false)}
+              >
+                <Text style={styles.cancelButtonText}>Não adicionar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.confirmButton, { backgroundColor: user?.accent_color || COLORS.primary }]}
+                onPress={() => handleMoveToStock(true)}
+              >
+                <Text style={styles.confirmButtonText}>Adicionar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -279,11 +391,51 @@ const styles = StyleSheet.create({
     borderTopRightRadius: BORDER_RADIUS.lg,
     padding: SPACING.lg,
   },
+  modalContentCenter: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.lg,
+    margin: SPACING.lg,
+    alignItems: 'center',
+  },
+  modalIcon: {
+    marginBottom: SPACING.md,
+  },
   modalTitle: {
     fontSize: FONT_SIZES.xl,
     fontWeight: 'bold',
     color: COLORS.text,
-    marginBottom: SPACING.md,
+    marginBottom: SPACING.sm,
+    textAlign: 'center',
+  },
+  modalText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginBottom: SPACING.lg,
+    lineHeight: 22,
+  },
+  quantityInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    marginBottom: SPACING.lg,
+    width: '100%',
+  },
+  quantityLabel: {
+    fontSize: FONT_SIZES.md,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  quantityField: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    fontSize: FONT_SIZES.md,
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   input: {
     backgroundColor: COLORS.background,
@@ -292,10 +444,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     color: COLORS.text,
     marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   modalButtons: {
     flexDirection: 'row',
     gap: SPACING.md,
+    width: '100%',
   },
   button: {
     flex: 1,
@@ -305,6 +460,8 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   cancelButtonText: {
     fontSize: FONT_SIZES.md,
@@ -313,6 +470,12 @@ const styles = StyleSheet.create({
   },
   addButton: {},
   addButtonText: {
+    fontSize: FONT_SIZES.md,
+    fontWeight: '600',
+    color: COLORS.white,
+  },
+  confirmButton: {},
+  confirmButtonText: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     color: COLORS.white,
