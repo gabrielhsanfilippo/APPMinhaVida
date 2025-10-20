@@ -67,16 +67,6 @@ export default function TreinosIndex() {
             );
           })}
         </View>
-
-        <View style={styles.infoCard}>
-          <Ionicons name="information-circle" size={24} color={COLORS.primary} />
-          <View style={styles.infoText}>
-            <Text style={styles.infoTitle}>Funcionalidade em desenvolvimento</Text>
-            <Text style={styles.infoDescription}>
-              Em breve você poderá criar treinos detalhados para cada dia da semana, adicionar exercícios por grupo muscular e acompanhar sua evolução!
-            </Text>
-          </View>
-        </View>
       </ScrollView>
     </View>
   );
