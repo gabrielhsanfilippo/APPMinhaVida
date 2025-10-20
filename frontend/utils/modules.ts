@@ -46,7 +46,7 @@ export const AVAILABLE_MODULES = [
     name: 'Meus Hobbies',
     icon: 'game-controller',
     description: 'Entretenimento e diversão',
-    color: '#FFFFD2',
+    color: '#E6C200',
   },
   {
     id: 'viagens',
