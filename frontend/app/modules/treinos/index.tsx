@@ -53,7 +53,7 @@ export default function TreinosIndex() {
               <TouchableOpacity
                 key={day.id}
                 style={[styles.dayCard, hasWorkout && styles.dayCardActive]}
-                onPress={() => alert(`Treino de ${day.name} - Em desenvolvimento`)}
+                onPress={() => router.push(`/modules/treinos/workout-day?day=${day.id}&dayName=${day.name}` as any)}
               >
                 <Text style={[styles.dayShort, hasWorkout && styles.dayShortActive]}>{day.short}</Text>
                 <Text style={[styles.dayName, hasWorkout && styles.dayNameActive]}>{day.name}</Text>
